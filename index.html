@@ -7,12 +7,16 @@
 <meta name="description" content="كاملين للنظافة الفائقة: تنظيف منازل وشركات ومنشآت ومكافحة حشرات في القاهرة والجيزة. تنظيف عادي يبدأ من 1,500 ج وتنظيف عميق يبدأ من 2,000 ج، شامل الأدوات والخامات.">
 <meta name="theme-color" content="#14b1bb">
 <link rel="icon" href="kamlin-logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="كاملين">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="offlineNote" class="offline-note" hidden>أنت غير متصل بالإنترنت. للحجز اتصل: <a href="tel:+201030438805">01030438805</a></div>
 <header class="topbar">
   <div class="container nav">
     <a class="brand" href="#home" aria-label="كاملين">
@@ -35,7 +39,7 @@
 <main>
   <section id="home" class="hero">
     <div class="hero-media">
-      <img src="hero.jpg" alt="فريق كاملين بالزي الرسمي أثناء العمل" onerror="this.parentNode.classList.add('no-photo');this.remove()">
+      <picture><source media="(max-width:980px)" srcset="hero-mobile.jpg"><img src="hero.jpg" alt="زي فريق كاملين الرسمي من الأمام والخلف" onerror="this.closest('.hero-media').classList.add('no-photo');this.remove()"></picture>
       <div class="hero-fallback"><img src="kamlin-logo.png" alt=""></div>
     </div>
     <div class="container hero-inner">
@@ -212,17 +216,30 @@
   </section>
 </main>
 
+<div id="installBar" class="install-bar" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <span>تطبيق كاملين<small>احجز أسرع من شاشة موبايلك</small></span>
+  <button id="installBtn" class="btn primary" type="button">تثبيت</button>
+  <button id="installLater" class="install-later" type="button" aria-label="إغلاق">✕</button>
+</div>
+<dialog id="installHelp" class="install-help">
+  <h3>تثبيت تطبيق كاملين</h3>
+  <ol class="for-ios"><li>افتح الموقع في متصفح Safari.</li><li>اضغط زر المشاركة (مربع بسهم لأعلى).</li><li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li></ol>
+  <ol class="for-other"><li>افتح الموقع في متصفح Chrome.</li><li>افتح قائمة المتصفح ⋮</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol>
+  <form method="dialog"><button class="btn primary">تمام</button></form>
+</dialog>
 <a class="float-whatsapp" href="https://wa.me/201030438805" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
 
 <footer>
   <div class="container footer-grid">
     <div class="fbrand"><img src="kamlin-logo.png" alt="شعار كاملين"><p>كاملين للنظافة الفائقة – خدمات نظافة احترافية وإدارة مرافق ومكافحة آفات للأفراد والشركات في القاهرة والجيزة.</p></div>
-    <div><h4>روابط سريعة</h4><a href="#services">الخدمات</a><a href="#prices">الأسعار</a><a href="#pest">مكافحة الحشرات</a><a href="#booking">الحجز</a></div>
+    <div><h4>روابط سريعة</h4><a href="#services">الخدمات</a><a href="#prices">الأسعار</a><a href="#pest">مكافحة الحشرات</a><a href="#booking">الحجز</a><button id="installLink" class="install-link" type="button" hidden>📲 ثبّت التطبيق</button></div>
     <div><h4>التواصل</h4><a href="tel:+201030438805">📞 01030438805</a><a href="https://wa.me/201030438805" target="_blank" rel="noopener">💬 واتساب</a><a href="mailto:kamlinclean@gmail.com">✉️ kamlinclean@gmail.com</a></div>
   </div>
   <div class="copyright">© <span id="year"></span> Kamlin Cleaning Services · <a href="admin.html">دخول الإدارة</a></div>
 </footer>
 
+<script src="pwa.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
