@@ -34,3 +34,4 @@ dialog{border:0;border-radius:18px;width:min(760px,94vw);padding:0;box-shadow:0 
 .kpis strong{color:var(--turq)}
 button.primary,.primary{background:var(--turq)}
 .nav-link.active{background:var(--turq)!important;color:#fff!important}
+.login-screen{justify-content:center;align-items:center;background:radial-gradient(circle at 30% 30%,#14b1bb 0,#0b2a4a 60%)}
