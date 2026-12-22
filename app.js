@@ -1,3 +1,16 @@
+// Invite / password-reset links from Supabase land here: send them to the admin page
+if (/type=(invite|recovery)/.test(location.hash)) location.replace('admin.html' + location.hash);
+
+const SB_URL = "https://beqlkgniktlnqtadlyrr.supabase.co";
+const SB_KEY = "sb_publishable_EdY7tXEtPVGnBqL56ialKw_5_bfnRU5";
+function sendToSupabase(item){
+  // public may only INSERT new bookings (RLS); nothing is read back
+  return fetch(SB_URL + "/rest/v1/bookings", {
+    method: "POST", keepalive: true,
+    headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ id:item.id, name:item.name.slice(0,120), phone:item.phone.slice(0,25), service:item.service||null, area:item.area||null, notes:(item.notes||"").slice(0,2000)||null })
+  }).catch(() => {});
+}
 const STORAGE_KEY = "kamlin_bookings_v2";
 
 function getBookings(){
@@ -43,6 +56,7 @@ function bindForm(id,statusId){
       return;
     }
     const item=createBooking(data);
+    sendToSupabase(item);
     const msg=[`طلب جديد من موقع كاملين`,`رقم الطلب: ${item.id}`,`الاسم: ${item.name}`,`الهاتف: ${item.phone}`,`الخدمة: ${item.service}`,item.area?`المنطقة: ${item.area}`:"",item.notes?`ملاحظات: ${item.notes}`:""].filter(Boolean).join("\n");
     const wa=`https://wa.me/201030438805?text=${encodeURIComponent(msg)}`;
     status.className="form-status success";
