@@ -21,7 +21,7 @@ async function loadAll(){
   bookings = b.data.map(fromRow);
   Object.keys(data).forEach(k => data[k] = []);
   r.data.forEach(x => data[x.kind] && data[x.kind].push({ ...x.data, id:x.id }));
-  renderAll(); loadPrices();
+  renderAll(); loadPrices(); window.kamlinAfterLoad && window.kamlinAfterLoad();
 }
 
 // ---------- login, invite / password reset ----------
