@@ -7,7 +7,8 @@ const $ = id => document.getElementById(id);
 const st = document.createElement('style');
 st.textContent = `
 .tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
-.tg fieldset{border:1px solid #d9e8ea;border-radius:12px;padding:10px 12px;margin:0;background:#fff}
+.tg fieldset{border:1px solid #d9e8ea;border-radius:12px;padding:10px 12px;margin:0;background:#fff;min-width:0;overflow-x:auto}
+.tmeta input,.tmeta select,#t_warning{width:100%;box-sizing:border-box;border:1px solid #d9e8ea;border-radius:8px;padding:8px;font-family:inherit}
 .tg legend{font-weight:800;color:#0d7680;padding:0 6px}
 .tg label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:3px 0;font-size:14px}
 .tg input{width:100%;direction:ltr;text-align:left}
@@ -161,4 +162,6 @@ async function loadPriceList(){
 }
 
 window.kamlinAfterLoad = () => { loadTenders(); loadPriceList(); };
+// in case the admin data loaded before this file did
+sb.auth.getSession().then(r => { if (r.data && r.data.session) window.kamlinAfterLoad(); });
 })();
