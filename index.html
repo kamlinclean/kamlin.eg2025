@@ -1,246 +1,228 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="شركة كاملين للنظافة الفائقة ومكافحة الحشرات - خدمات تنظيف احترافية ومكافحة آفات للمنازل والشركات والمنشآت." />
-  <title>كاملين للنظافة الفائقة | تنظيف ومكافحة حشرات</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كاملين للنظافة الفائقة | تنظيف منازل وشركات ومكافحة حشرات – القاهرة والجيزة</title>
+<meta name="description" content="كاملين للنظافة الفائقة: تنظيف منازل وشركات ومنشآت ومكافحة حشرات في القاهرة والجيزة. تنظيف عادي يبدأ من 1,500 ج وتنظيف عميق يبدأ من 2,000 ج، شامل الأدوات والخامات.">
+<meta name="theme-color" content="#14b1bb">
+<link rel="icon" href="kamlin-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="container nav">
-      <a class="brand" href="#home" aria-label="كاملين">
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="#home" aria-label="كاملين">
       <img class="brand-mark" src="kamlin-logo.png" alt="شعار كاملين">
-  <span>
-    <strong>كاملين</strong>
-    <small>النظافة الفائقة | مكافحة الحشرات</small>
-  </span>
-</a>
-      <button class="menu-btn" aria-label="فتح القائمة" onclick="toggleMenu()">☰</button>
-      <nav id="mainNav">
-        <a href="#services">الخدمات</a>
-        <a href="#pest">مكافحة الحشرات</a>
-        <a href="#why">لماذا كاملين؟</a>
-        <a href="#process">طريقة العمل</a>
-        <a href="#faq">الأسئلة الشائعة</a>
-        <a href="#booking" class="nav-cta">احجز الآن</a>
-      </nav>
+      <span><strong>كاملين</strong><small>للنظافة الفائقة</small></span>
+    </a>
+    <button class="menu-btn" aria-label="فتح القائمة" onclick="toggleMenu()">☰</button>
+    <nav id="mainNav">
+      <a href="#services">الخدمات</a>
+      <a href="#prices">الأسعار</a>
+      <a href="#pest">مكافحة الحشرات</a>
+      <a href="#process">طريقة العمل</a>
+      <a href="#faq">الأسئلة الشائعة</a>
+      <a href="tel:+201030438805" class="nav-phone">01030438805</a>
+      <a href="#booking" class="nav-cta">احجز الآن</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="hero">
+    <div class="hero-media">
+      <img src="hero.jpg" alt="فريق كاملين بالزي الرسمي أثناء العمل" onerror="this.parentNode.classList.add('no-photo');this.remove()">
+      <div class="hero-fallback"><img src="kamlin-logo.png" alt=""></div>
     </div>
-  </header>
-
-  <main>
-    <section id="home" class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="eyebrow">نظافة احترافية + مكافحة آفات</span>
-          <h1>مكان أنظف، بيئة أكثر أمانًا، ومتابعة تقدر تعتمد عليها</h1>
-          <p class="lead">كاملين تقدم حلول تنظيف متكاملة للمنازل والشركات والمنشآت، مع خدمة مكافحة الحشرات والقوارض بخطة فحص ومعالجة ومتابعة واضحة.</p>
-          <div class="hero-actions">
-            <a class="btn primary" href="#booking">اطلب معاينة / خدمة</a>
-            <a class="btn ghost" href="https://wa.me/201030438805" target="_blank" rel="noopener">واتساب</a>
-          </div>
-          <div class="stats">
-            <div><strong>24/7</strong><span>استقبال الطلبات</span></div>
-            <div><strong>متابعة</strong><span>بعد تنفيذ الخدمة</span></div>
-            <div><strong>فِرق</strong><span>مدربة ومجهزة</span></div>
-            <div><strong>خطط</strong><span>للأفراد والشركات</span></div>
-          </div>
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <span class="eyebrow">القاهرة والجيزة · أدوات وخامات على كاملين</span>
+        <h1>نظافة فائقة<br>بفريق مدرّب وزي موحّد</h1>
+        <p class="lead">تنظيف منازل وشركات ومنشآت، وتنظيف بعد التشطيب، ومكافحة حشرات بخطة فحص ومعالجة ومتابعة واضحة.</p>
+        <div class="price-badges">
+          <a href="#booking" onclick="bookService('تنظيف منزل / فيلا')" class="pbadge">
+            <small>تنظيف شقة عادي</small><b>1,500</b><span>جنيه · يبدأ من</span>
+          </a>
+          <a href="#booking" onclick="bookService('تنظيف منزل / فيلا')" class="pbadge alt">
+            <small>تنظيف عميق</small><b>2,000</b><span>جنيه · يبدأ من</span>
+          </a>
         </div>
-        <div class="hero-card">
-          <h3>احجز بسرعة</h3>
-          <p>أرسل بياناتك ويصلنا طلبك فوراً على واتساب.</p>
-          <form class="quick-form" id="quickBooking">
-            <input name="name" placeholder="الاسم" required />
-            <input name="phone" placeholder="رقم الهاتف" required />
-            <select name="service" required>
-              <option value="">اختر الخدمة</option>
-              <option>تنظيف منزل / فيلا</option>
-              <option>تنظيف شركة / مكتب</option>
-              <option>تنظيف بعد التشطيب</option>
-              <option>تنظيف سجاد وأنتريهات</option>
-              <option>تنظيف واجهات</option>
-              <option>مكافحة حشرات</option>
-              <option>مكافحة قوارض</option>
-              <option>عقد نظافة دوري</option>
-            </select>
-            <button class="btn primary full" type="submit">إرسال الطلب</button>
-          </form>
-          <div class="form-status" id="quickStatus"></div>
+        <div class="hero-actions">
+          <a class="btn primary big" href="#booking">احجز معاينة / خدمة</a>
+          <a class="btn wa big" href="https://wa.me/201030438805" target="_blank" rel="noopener">واتساب 01030438805</a>
         </div>
       </div>
-    </section>
-
-    <section id="services" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">خدمات كاملين</span>
-          <h2>حلول النظافة وإدارة المرافق</h2>
-          <p>الخدمة تُحدد حسب حالة المكان والنتيجة المطلوبة، مع توفير الأدوات والخامات بواسطة الشركة وفق الاتفاق.</p>
-        </div>
-        <div class="cards three">
-          <article class="card"><span class="icon">🏠</span><h3>منازل وفلل</h3><p>تنظيف دوري وعميق وتجهيز قبل السكن أو بعد الانتقال.</p></article>
-          <article class="card"><span class="icon">🏢</span><h3>شركات ومكاتب</h3><p>خطط يومية وأسبوعية وشهرية مع متابعة مستوى الخدمة.</p></article>
-          <article class="card"><span class="icon">🏥</span><h3>منشآت طبية</h3><p>تنظيف منظم للمستشفيات والعيادات والمراكز مع مراعاة إجراءات السلامة.</p></article>
-          <article class="card"><span class="icon">🏨</span><h3>فنادق ومولات</h3><p>تشغيل فرق نظافة للمناطق العامة والمداخل والحمامات والمرافق.</p></article>
-          <article class="card"><span class="icon">🛋️</span><h3>سجاد وأنتريهات</h3><p>غسيل واستخلاص للأقمشة والسجاد والمراتب والكراسي.</p></article>
-          <article class="card"><span class="icon">🧱</span><h3>ما بعد التشطيب</h3><p>إزالة مخلفات وأتربة التشطيب وتنظيف تفصيلي قبل التسليم.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section id="pest" class="section alt">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">قسم جديد داخل كاملين</span>
-          <h2>مكافحة الحشرات والقوارض</h2>
-          <p>تمت إضافة الخدمة كقسم متكامل: فحص، تحديد مصدر المشكلة، اختيار طريقة المعالجة، تنفيذ آمن، ثم متابعة وتوثيق.</p>
-        </div>
-
-        <div class="cards four">
-          <article class="service-card"><span>🐜</span><h3>النمل</h3><p>تحديد مسارات وأماكن التكاثر ومعالجة النقاط النشطة وخطة منع العودة.</p><button onclick="bookService('مكافحة النمل')">احجز الخدمة</button></article>
-          <article class="service-card"><span>🪳</span><h3>الصراصير</h3><p>معالجة المطابخ والحمامات والشقوق ومصادر الرطوبة باستخدام الطريقة المناسبة للحالة.</p><button onclick="bookService('مكافحة الصراصير')">احجز الخدمة</button></article>
-          <article class="service-card"><span>🪲</span><h3>بق الفراش</h3><p>فحص المراتب والأثاث والشقوق مع خطة معالجة متعددة المراحل عند الحاجة.</p><button onclick="bookService('مكافحة بق الفراش')">احجز الخدمة</button></article>
-          <article class="service-card"><span>🐀</span><h3>الفئران والقوارض</h3><p>تحديد المسارات ونقاط الدخول، استخدام وسائل مكافحة مناسبة، وتوصيات لإغلاق المنافذ.</p><button onclick="bookService('مكافحة القوارض')">احجز الخدمة</button></article>
-          <article class="service-card"><span>🦟</span><h3>الحشرات الطائرة</h3><p>حلول للذباب والبعوض والناموس حسب طبيعة الموقع ومصدر الإصابة.</p><button onclick="bookService('مكافحة الحشرات الطائرة')">احجز الخدمة</button></article>
-          <article class="service-card"><span>🦂</span><h3>العقارب والزواحف</h3><p>فحص محيط الموقع وتحديد أماكن الاختباء ووضع خطة معالجة وحماية مناسبة.</p><button onclick="bookService('مكافحة العقارب والزواحف')">احجز الخدمة</button></article>
-          <article class="service-card"><span>🏡</span><h3>فلل وحدائق</h3><p>برنامج محيطي للمباني والحدائق ومداخل الخدمات والمناطق الخارجية.</p><button onclick="bookService('برنامج حماية الفلل والحدائق')">احجز الخدمة</button></article>
-          <article class="service-card"><span>🏭</span><h3>منشآت وعقود دورية</h3><p>برامج متابعة للشركات والمخازن والمطاعم والمولات والمنشآت التجارية.</p><button onclick="bookService('عقد مكافحة آفات دوري')">احجز الخدمة</button></article>
-        </div>
-
-        <div class="notice">
-          <strong>مهم:</strong>
-          يتم اختيار المواد والمعدات ومدة الإخلاء - إن لزم - وفق نوع الآفة، تعليمات بطاقة المنتج، وطبيعة المكان. لا تُعرض وعود سلامة أو ضمانات مطلقة إلا إذا كانت مدعومة فعليًا بالتراخيص وشروط الخدمة.
-        </div>
-      </div>
-    </section>
-
-    <section id="why" class="section">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">لماذا كاملين؟</span><h2>نظام خدمة قابل للقياس والمتابعة</h2></div>
-        <div class="feature-grid">
-          <div><span>🔍</span><h3>معاينة قبل التسعير</h3><p>تحديد الحالة والمساحة ونطاق العمل قبل العرض النهائي.</p></div>
-          <div><span>🧰</span><h3>معدات مناسبة</h3><p>اختيار المعدات والأدوات وفق نوع الخدمة بدل حل واحد لكل الحالات.</p></div>
-          <div><span>📋</span><h3>توثيق الطلب</h3><p>كل طلب يدخل لوحة الإدارة بحالته وملاحظاته وموعد المتابعة.</p></div>
-          <div><span>🔄</span><h3>متابعة دورية</h3><p>إمكانية جدولة زيارة أو اتصال متابعة بعد التنفيذ.</p></div>
-          <div><span>💬</span><h3>واتساب مباشر</h3><p>زر تواصل سريع لرفع الصور وتوضيح الحالة قبل الزيارة.</p></div>
-          <div><span>🏢</span><h3>أفراد وشركات</h3><p>حجز خدمة فردية أو عقد دوري للمنشآت.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="process" class="section alt">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">طريقة العمل</span><h2>من الطلب إلى المتابعة في 5 خطوات</h2></div>
-        <div class="steps">
-          <div><b>1</b><h3>استلام الطلب</h3><p>هاتف، واتساب أو نموذج الموقع.</p></div>
-          <div><b>2</b><h3>المعاينة</h3><p>تحديد نطاق العمل ونوع الإصابة أو مستوى التنظيف.</p></div>
-          <div><b>3</b><h3>عرض السعر والخطة</h3><p>تحديد الأعمال والمعدات والمواد والمدة.</p></div>
-          <div><b>4</b><h3>التنفيذ</h3><p>إسناد المهمة لفريق وتسجيل حالة الطلب.</p></div>
-          <div><b>5</b><h3>المتابعة</h3><p>تقييم النتيجة وتسجيل أي زيارة لاحقة أو ضمان متفق عليه.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">آراء العملاء</span><h2>مساحة جاهزة لآراء حقيقية</h2><p>أضف هنا تقييمات العملاء بعد الحصول على موافقتهم، بدل استخدام تقييمات غير موثقة.</p></div>
-        <div class="cards three testimonials">
-          <article class="card"><div class="stars">★★★★★</div><p>“أضف تقييم عميل حقيقي هنا بعد تنفيذ الخدمة.”</p><strong>اسم العميل</strong><small>المنطقة</small></article>
-          <article class="card"><div class="stars">★★★★★</div><p>“أضف تقييم عميل حقيقي هنا بعد تنفيذ الخدمة.”</p><strong>اسم العميل</strong><small>المنطقة</small></article>
-          <article class="card"><div class="stars">★★★★★</div><p>“أضف تقييم عميل حقيقي هنا بعد تنفيذ الخدمة.”</p><strong>اسم العميل</strong><small>المنطقة</small></article>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="section alt">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">الأسئلة الشائعة</span><h2>إجابات قبل الحجز</h2></div>
-        <div class="faq">
-          <details><summary>هل السعر ثابت؟</summary><p>السعر النهائي يعتمد على المساحة، الحالة، نوع الخدمة، عدد الزيارات، وطبيعة الموقع. المعاينة تساعد في تقديم عرض أدق.</p></details>
-          <details><summary>هل الشركة توفر الأدوات والخامات؟</summary><p>نعم، كاملين توفر الأدوات والخامات المطلوبة حسب نوع الخدمة والاتفاق المقدم للعميل.</p></details>
-          <details><summary>هل يمكن عمل عقد شهري للشركات؟</summary><p>نعم. يمكن إعداد خطة يومية أو أسبوعية أو شهرية مع عدد عمال ومشرفين ومؤشرات متابعة حسب الموقع.</p></details>
-          <details><summary>هل مكافحة الحشرات تحتاج مغادرة المكان؟</summary><p>يعتمد ذلك على المادة المستخدمة وطريقة التطبيق وتعليمات السلامة. يتم إبلاغ العميل بالتعليمات قبل التنفيذ.</p></details>
-          <details><summary>هل توجد متابعة بعد مكافحة الحشرات؟</summary><p>يمكن تحديد موعد متابعة حسب نوع الآفة وشدة الإصابة والخطة المتفق عليها.</p></details>
-          <details><summary>هل يوجد ضمان؟</summary><p>أي ضمان يُحدد كتابيًا في عرض الخدمة حسب نوع المشكلة والخطة. لا توجد مدة موحدة لكل الحالات.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <section class="section coverage">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">مناطق الخدمة</span><h2>القاهرة والجيزة والمناطق القريبة</h2></div>
-        <div class="chips">
-          <span>فيصل</span><span>الهرم</span><span>الدقي</span><span>المهندسين</span><span>الشيخ زايد</span><span>6 أكتوبر</span>
-          <span>مدينة نصر</span><span>مصر الجديدة</span><span>التجمع الخامس</span><span>القاهرة الجديدة</span><span>الرحاب</span><span>الشروق</span><span>مدينتي</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="booking" class="section booking">
-      <div class="container booking-grid">
-        <div>
-          <span class="eyebrow">احجز الآن</span>
-          <h2>أرسل طلبك لكاملين</h2>
-          <p>بعد الضغط على «إرسال» يُفتح واتساب برسالة جاهزة فيها بيانات طلبك ورقم مرجعي، ويتواصل معك فريق كاملين لتحديد المعاينة أو عرض السعر.</p>
-          <ul class="checklist">
-            <li>تنظيف منازل وشركات ومنشآت</li>
-            <li>مكافحة حشرات وقوارض</li>
-            <li>عقود دورية</li>
-            <li>معاينات وعروض أسعار</li>
-          </ul>
-        </div>
-        <form id="bookingForm" class="booking-form">
-          <div class="field"><label>الاسم الكامل</label><input name="name" required /></div>
-          <div class="field"><label>رقم الهاتف</label><input name="phone" required /></div>
-          <div class="field"><label>الخدمة</label>
-            <select name="service" id="serviceSelect" required>
-              <option value="">اختر الخدمة</option>
-              <optgroup label="النظافة">
-                <option>تنظيف منزل / فيلا</option><option>تنظيف شركة / مكتب</option><option>تنظيف بعد التشطيب</option>
-                <option>تنظيف سجاد وأنتريهات</option><option>تنظيف واجهات</option><option>عقد نظافة دوري</option>
-              </optgroup>
-              <optgroup label="مكافحة الآفات">
-                <option>مكافحة النمل</option><option>مكافحة الصراصير</option><option>مكافحة بق الفراش</option>
-                <option>مكافحة القوارض</option><option>مكافحة الحشرات الطائرة</option><option>مكافحة العقارب والزواحف</option>
-                <option>برنامج حماية الفلل والحدائق</option><option>عقد مكافحة آفات دوري</option>
-              </optgroup>
-            </select>
-          </div>
-          <div class="field"><label>المحافظة / المنطقة</label><input name="area" placeholder="مثال: الجيزة - فيصل" /></div>
-          <div class="field full-col"><label>ملاحظات</label><textarea name="notes" rows="4" placeholder="المساحة، نوع المشكلة، الموعد المناسب..."></textarea></div>
-          <button class="btn primary full-col" type="submit">إرسال طلب الحجز</button>
-          <div class="form-status full-col" id="bookingStatus"></div>
-        </form>
-      </div>
-    </section>
-
-    <section id="contact" class="section alt">
-      <div class="container">
-        <div class="section-head"><span class="eyebrow">تواصل معنا</span><h2>كاملين أقرب لك</h2><p>اتصل مباشرة أو تواصل عبر واتساب أو البريد الإلكتروني.</p></div>
-        <div class="cards three">
-          <article class="card"><span class="icon">📞</span><h3>خالد</h3><p><a href="tel:+201030438805">01030438805</a></p><a class="btn primary" href="tel:+201030438805">اتصال</a></article>
-          <article class="card"><span class="icon">📱</span><h3>واتساب</h3><p><a href="https://wa.me/201030438805" target="_blank" rel="noopener">01030438805</a></p><a class="btn primary" href="https://wa.me/201030438805" target="_blank" rel="noopener">واتساب</a></article>
-          <article class="card"><span class="icon">✉️</span><h3>البريد الإلكتروني</h3><p><a href="mailto:kamlinclean@gmail.com">kamlinclean@gmail.com</a></p><a class="btn primary" href="mailto:kamlinclean@gmail.com">إرسال بريد</a></article>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <a class="float-whatsapp" href="https://wa.me/201030438805" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
-
-  <footer>
-    <div class="container footer-grid">
-      <div><h3>كاملين</h3><p>خدمات نظافة احترافية وإدارة مرافق ومكافحة آفات للأفراد والشركات.</p></div>
-      <div><h4>روابط سريعة</h4><a href="#services">الخدمات</a><a href="#pest">مكافحة الحشرات</a><a href="#booking">الحجز</a><a href="admin.html">لوحة الإدارة</a></div>
-      <div><h4>التواصل</h4><a href="tel:+201030438805">01030438805</a><a href="mailto:kamlinclean@gmail.com">kamlinclean@gmail.com</a></div>
     </div>
-    <div class="copyright">© <span id="year"></span> Kamlin Cleaning Services. جميع الحقوق محفوظة.</div>
-  </footer>
+  </section>
 
-  <script src="app.js"></script>
+  <section class="strip">
+    <div class="container strip-grid">
+      <div><b>✓</b><span>الأدوات والخامات على الشركة</span></div>
+      <div><b>✓</b><span>فرق بالزي الرسمي ومشرف متابعة</span></div>
+      <div><b>✓</b><span>معاينة قبل التسعير النهائي</span></div>
+      <div><b>✓</b><span>عقود دورية للشركات والمنشآت</span></div>
+    </div>
+  </section>
+
+  <section id="services" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">خدمات كاملين</span>
+        <h2>اختر الخدمة المناسبة لك</h2>
+        <p>كل الخدمات شاملة المعدات والأدوات والمنظفات. السعر النهائي حسب المساحة وحالة المكان.</p>
+      </div>
+      <div class="tiles">
+        <button class="tile t1" onclick="bookService('تنظيف منزل / فيلا')"><span class="ti">🏠</span><h3>منازل وفلل</h3><p>تنظيف دوري وعميق وتجهيز قبل السكن أو بعد الانتقال.</p><em>يبدأ من 1,500 ج</em></button>
+        <button class="tile t2" onclick="bookService('تنظيف شركة / مكتب')"><span class="ti">🏢</span><h3>شركات ومكاتب</h3><p>خطط يومية وأسبوعية وشهرية مع متابعة مستوى الخدمة.</p><em>عرض سعر حسب المساحة</em></button>
+        <button class="tile t3" onclick="bookService('تنظيف بعد التشطيب')"><span class="ti">🧱</span><h3>ما بعد التشطيب</h3><p>إزالة بقايا الأسمنت والدهان والأتربة وتنظيف تفصيلي قبل التسليم.</p><em>بعد المعاينة</em></button>
+        <button class="tile t4" onclick="bookService('تنظيف سجاد وأنتريهات')"><span class="ti">🛋️</span><h3>سجاد وأنتريهات</h3><p>غسيل واستخلاص للأقمشة والسجاد والمراتب والكراسي.</p><em>بعد المعاينة</em></button>
+        <button class="tile t5" onclick="bookService('تنظيف واجهات')"><span class="ti">🪟</span><h3>زجاج وواجهات</h3><p>تنظيف الواجهات الزجاجية والشبابيك حسب الارتفاع والمعدات المطلوبة.</p><em>بعد المعاينة</em></button>
+        <button class="tile t6" onclick="bookService('عقد نظافة دوري')"><span class="ti">🏥</span><h3>منشآت طبية وفنادق</h3><p>تشغيل فرق نظافة للمستشفيات والعيادات والفنادق والمولات.</p><em>عقود شهرية</em></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="prices" class="section prices">
+    <div class="container">
+      <div class="section-head light">
+        <span class="eyebrow">أسعار واضحة</span>
+        <h2>أسعار تبدأ من</h2>
+        <p>شاملة الأدوات والخامات ومواصلات الفريق داخل القاهرة والجيزة.</p>
+      </div>
+      <div class="price-cards">
+        <article class="pcard">
+          <h3>تنظيف شقة عادي</h3><small>حتى 100م²</small>
+          <div class="amount"><b>1,500</b><span>جنيه</span></div>
+          <ul><li>أرضيات وحمامات ومطبخ</li><li>تلميع الأسطح والأبواب</li><li>فريق بالزي الرسمي</li></ul>
+          <a class="btn primary" href="#booking" onclick="bookService('تنظيف منزل / فيلا')">احجز الآن</a>
+        </article>
+        <article class="pcard featured">
+          <span class="tag">الأكثر طلباً</span>
+          <h3>تنظيف عميق</h3><small>حتى 100م²</small>
+          <div class="amount"><b>2,000</b><span>جنيه</span></div>
+          <ul><li>تنظيف تفصيلي لكل الغرف</li><li>المطبخ والحمامات بعمق</li><li>الشبابيك والأرضيات والزوايا</li></ul>
+          <a class="btn white" href="#booking" onclick="bookService('تنظيف منزل / فيلا')">احجز الآن</a>
+        </article>
+        <article class="pcard">
+          <h3>الشركات والمنشآت</h3><small>عقود يومية / أسبوعية / شهرية</small>
+          <div class="amount"><b class="sm">عرض سعر</b><span>بعد المعاينة</span></div>
+          <ul><li>عمالة ومشرفين ومتابعة</li><li>جداول تنظيف وتقارير</li><li>أدوات ومعدات احترافية</li></ul>
+          <a class="btn primary" href="#booking" onclick="bookService('عقد نظافة دوري')">اطلب عرض سعر</a>
+        </article>
+      </div>
+      <p class="fine">المساحات الأكبر وخدمات ما بعد التشطيب والفلل والسجاد تُسعّر بعد المعاينة.</p>
+    </div>
+  </section>
+
+  <section id="pest" class="section alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">مكافحة الحشرات والقوارض</span>
+        <h2>فحص · معالجة · متابعة</h2>
+        <p>تحديد مصدر المشكلة، اختيار طريقة المعالجة المناسبة، تنفيذ آمن، ثم متابعة وتوثيق.</p>
+      </div>
+      <div class="tiles small">
+        <button class="tile p1" onclick="bookService('مكافحة النمل')"><span class="ti">🐜</span><h3>النمل</h3></button>
+        <button class="tile p2" onclick="bookService('مكافحة الصراصير')"><span class="ti">🪳</span><h3>الصراصير</h3></button>
+        <button class="tile p3" onclick="bookService('مكافحة بق الفراش')"><span class="ti">🪲</span><h3>بق الفراش</h3></button>
+        <button class="tile p4" onclick="bookService('مكافحة القوارض')"><span class="ti">🐀</span><h3>الفئران والقوارض</h3></button>
+        <button class="tile p5" onclick="bookService('مكافحة الحشرات الطائرة')"><span class="ti">🦟</span><h3>الحشرات الطائرة</h3></button>
+        <button class="tile p6" onclick="bookService('مكافحة العقارب والزواحف')"><span class="ti">🦂</span><h3>العقارب والزواحف</h3></button>
+        <button class="tile p7" onclick="bookService('برنامج حماية الفلل والحدائق')"><span class="ti">🏡</span><h3>فلل وحدائق</h3></button>
+        <button class="tile p8" onclick="bookService('عقد مكافحة آفات دوري')"><span class="ti">🏭</span><h3>عقود دورية للمنشآت</h3></button>
+      </div>
+      <div class="notice"><strong>مهم:</strong> المواد ومدة الإخلاء – إن لزم – تُحدد حسب نوع الآفة وتعليمات المنتج وطبيعة المكان، ويُبلغ العميل بها قبل التنفيذ.</div>
+    </div>
+  </section>
+
+  <section id="process" class="section">
+    <div class="container">
+      <div class="section-head"><span class="eyebrow">طريقة العمل</span><h2>من الطلب إلى المتابعة في 5 خطوات</h2></div>
+      <div class="steps">
+        <div><b>1</b><h3>استلام الطلب</h3><p>هاتف، واتساب أو نموذج الموقع.</p></div>
+        <div><b>2</b><h3>المعاينة</h3><p>تحديد نطاق العمل ومستوى التنظيف.</p></div>
+        <div><b>3</b><h3>عرض السعر</h3><p>الأعمال والمعدات والمواد والمدة.</p></div>
+        <div><b>4</b><h3>التنفيذ</h3><p>فريق بالزي الرسمي ومشرف متابعة.</p></div>
+        <div><b>5</b><h3>المتابعة</h3><p>تقييم النتيجة وأي زيارة لاحقة متفق عليها.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="booking" class="section booking">
+    <div class="container booking-grid">
+      <div class="booking-text">
+        <span class="eyebrow">احجز الآن</span>
+        <h2>أرسل طلبك لكاملين</h2>
+        <p>بعد الضغط على «إرسال» يُحفظ طلبك ويُفتح واتساب برسالة جاهزة فيها بياناتك ورقم مرجعي، ويتواصل معك الفريق لتحديد المعاينة أو عرض السعر.</p>
+        <div class="contact-big">
+          <a href="tel:+201030438805"><span>📞</span><b>01030438805</b><small>اتصال مباشر</small></a>
+          <a href="https://wa.me/201030438805" target="_blank" rel="noopener"><span>💬</span><b>واتساب</b><small>أرسل صور المكان</small></a>
+        </div>
+      </div>
+      <form id="bookingForm" class="booking-form">
+        <div class="field"><label>الاسم الكامل</label><input name="name" required autocomplete="name"></div>
+        <div class="field"><label>رقم الهاتف</label><input name="phone" required inputmode="tel" autocomplete="tel"></div>
+        <div class="field"><label>الخدمة</label>
+          <select name="service" id="serviceSelect" required>
+            <option value="">اختر الخدمة</option>
+            <optgroup label="النظافة">
+              <option>تنظيف منزل / فيلا</option><option>تنظيف شركة / مكتب</option><option>تنظيف بعد التشطيب</option>
+              <option>تنظيف سجاد وأنتريهات</option><option>تنظيف واجهات</option><option>عقد نظافة دوري</option>
+            </optgroup>
+            <optgroup label="مكافحة الآفات">
+              <option>مكافحة النمل</option><option>مكافحة الصراصير</option><option>مكافحة بق الفراش</option>
+              <option>مكافحة القوارض</option><option>مكافحة الحشرات الطائرة</option><option>مكافحة العقارب والزواحف</option>
+              <option>برنامج حماية الفلل والحدائق</option><option>عقد مكافحة آفات دوري</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field"><label>المحافظة / المنطقة</label><input name="area" placeholder="مثال: الجيزة - فيصل"></div>
+        <div class="field full-col"><label>ملاحظات</label><textarea name="notes" rows="3" placeholder="المساحة، عدد الغرف، الموعد المناسب..."></textarea></div>
+        <button class="btn primary big full-col" type="submit">إرسال طلب الحجز</button>
+        <div class="form-status full-col" id="bookingStatus"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="faq" class="section alt">
+    <div class="container narrow">
+      <div class="section-head"><span class="eyebrow">الأسئلة الشائعة</span><h2>إجابات قبل الحجز</h2></div>
+      <div class="faq">
+        <details><summary>هل السعر ثابت؟</summary><p>الأسعار المعلنة هي البداية لشقة حتى 100م². السعر النهائي يعتمد على المساحة والحالة ونوع الخدمة، والمعاينة تعطي عرضاً أدق.</p></details>
+        <details><summary>هل الشركة توفر الأدوات والخامات؟</summary><p>نعم، كل الأدوات والمعدات والمنظفات على كاملين ومحسوبة في السعر.</p></details>
+        <details><summary>هل يمكن عمل عقد شهري للشركات؟</summary><p>نعم. خطة يومية أو أسبوعية أو شهرية بعدد عمال ومشرفين ومؤشرات متابعة حسب الموقع.</p></details>
+        <details><summary>هل مكافحة الحشرات تحتاج مغادرة المكان؟</summary><p>يعتمد على المادة وطريقة التطبيق وتعليمات السلامة، ويتم إبلاغك بالتعليمات قبل التنفيذ.</p></details>
+        <details><summary>هل يوجد ضمان؟</summary><p>أي ضمان يُحدد كتابياً في عرض الخدمة حسب نوع المشكلة والخطة.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section coverage">
+    <div class="container">
+      <div class="section-head"><span class="eyebrow">مناطق الخدمة</span><h2>القاهرة والجيزة</h2></div>
+      <div class="chips">
+        <span>فيصل</span><span>الهرم</span><span>الدقي</span><span>المهندسين</span><span>الشيخ زايد</span><span>6 أكتوبر</span>
+        <span>مدينة نصر</span><span>مصر الجديدة</span><span>التجمع الخامس</span><span>القاهرة الجديدة</span><span>الرحاب</span><span>الشروق</span><span>مدينتي</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<a class="float-whatsapp" href="https://wa.me/201030438805" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
+
+<footer>
+  <div class="container footer-grid">
+    <div class="fbrand"><img src="kamlin-logo.png" alt="شعار كاملين"><p>كاملين للنظافة الفائقة – خدمات نظافة احترافية وإدارة مرافق ومكافحة آفات للأفراد والشركات في القاهرة والجيزة.</p></div>
+    <div><h4>روابط سريعة</h4><a href="#services">الخدمات</a><a href="#prices">الأسعار</a><a href="#pest">مكافحة الحشرات</a><a href="#booking">الحجز</a></div>
+    <div><h4>التواصل</h4><a href="tel:+201030438805">📞 01030438805</a><a href="https://wa.me/201030438805" target="_blank" rel="noopener">💬 واتساب</a><a href="mailto:kamlinclean@gmail.com">✉️ kamlinclean@gmail.com</a></div>
+  </div>
+  <div class="copyright">© <span id="year"></span> Kamlin Cleaning Services · <a href="admin.html">دخول الإدارة</a></div>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
