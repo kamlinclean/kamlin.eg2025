@@ -1,10 +1,11 @@
 (function(){
 // ===== Kamlin admin: prospective clients (Supabase table: records, kind = 'leads') =====
 // No client data in this file: the repository is public. Data is read after login only.
-const S = ['جديد','متابعة','زيارة','عرض سعر','تعاقد','مغلق','منتهي'];
+const S = ['جديد','تم التواصل','متابعة','زيارة','عرض سعر','تعاقد','مغلق','منتهي'];
 const FIELDS = [['name','الجهة'],['phone','التليفون'],['addr','العنوان'],['area','المنطقة'],['type','النوع'],['offer','العرض المقترح'],['status','الحالة'],['contact','اسم المسؤول'],['date','تاريخ التواصل'],['notes','ملاحظات']];
 const TYPES = ['عام','مول','مستشفى','عيادة أو مركز طبي','حضانة أو مدرسة','مساحة عمل أو مكاتب','جيم','فندق','قاعة أفراح','إدارة عقارات'];
 const done = x => !!x.sent || (!!x.status && x.status!=='جديد'), fresh = x => !!x.fresh && !done(x);
+const COL = {"fresh":"#c9f2d1","تم التواصل":"#c62828","متابعة":"#ffd23f","زيارة":"#1565c0","عرض سعر":"#b04a00","تعاقد":"#1b6e35","مغلق":"#5f6368","منتهي":"#6a1b9a"}, look = x => !done(x) ? '' : x.status && x.status!=='جديد' ? x.status : 'تم التواصل', tc = v => v==='fresh' ? '#12351b' : v==='متابعة' ? '#2b2100' : '#fff';
 const E = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $ = i => document.getElementById(i);
 const newId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -26,7 +27,8 @@ st.textContent = `
 @media(max-width:1000px){#leads thead{display:none}#leads table,#leads tbody,#leads tr,#leads td{display:block;width:auto;min-width:0}#leads tr{border-bottom:2px solid var(--line);padding:10px 0}#leads td{border:0;padding:5px 8px}#leads td:empty{display:none}#leads .lmsg{min-width:0}}
 #leads td a{direction:ltr;display:inline-block;color:#0d7680;font-weight:700}
 #leads tr.fresh>td:nth-child(-n+2){background:#c9f2d1}#leads tr.fresh>td:nth-child(-n+2) small{color:#12351b}#leads tr.fresh>td:nth-child(2) a{color:#0d4a22}
-#leads tr.done>td:nth-child(-n+2){background:#c62828;color:#fff}#leads tr.done>td:nth-child(-n+2) small,#leads tr.done>td:nth-child(2) a{color:#fff}
+#leads .lsum button{border:2px solid var(--sc,var(--line));background:var(--sc,#fff);color:var(--tc,inherit);border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}#leads .lsum button[aria-pressed=true]{outline:3px solid #0b2a4a;outline-offset:2px}
+#leads tr.done>td:nth-child(-n+2){background:var(--sc);color:var(--tc)}#leads tr.done>td:nth-child(-n+2) small,#leads tr.done>td:nth-child(2) a{color:var(--tc)}
 #leadForm,#leadImport{padding:22px}
 #leadText{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:inherit}`;
 document.head.appendChild(st);
@@ -47,14 +49,14 @@ document.querySelectorAll('[data-lclose]').forEach(b => b.onclick = () => b.clos
 
 const row = d => { const { id, ...data } = d; return { kind:'leads', id, data, updated_at:new Date().toISOString() }; };
 const shown = () => { const q = $('leadQ').value.trim().toLowerCase(), a = $('leadArea').value, s = $('leadStatus').value;
-  return leads.filter(x => (!a || x.area===a) && (!s || (s==='fresh' ? fresh(x) : x.status===s)) && (!q || [x.name,x.addr,x.phone,x.contact,x.notes].join(' ').toLowerCase().includes(q))); };
+  return leads.filter(x => (!a || x.area===a) && (!s || (s==='fresh' ? fresh(x) : s==='جديد' ? x.status===s : look(x)===s)) && (!q || [x.name,x.addr,x.phone,x.contact,x.notes].join(' ').toLowerCase().includes(q))); };
 
 function render(){
   const areas = [...new Set(leads.map(x=>x.area).filter(Boolean))], keep = $('leadArea').value;
   $('leadArea').innerHTML = '<option value="">كل المناطق</option>' + areas.map(a=>`<option>${E(a)}</option>`).join(''); $('leadArea').value = areas.includes(keep) ? keep : '';
-  $('leadSum').innerHTML = `<span>الإجمالي <b>${leads.length}</b></span>` + S.map(s => [s, leads.filter(x=>x.status===s).length]).filter(x=>x[1]).map(([s,n])=>`<span>${s} <b>${n}</b></span>`).join('');
+  $('leadSum').innerHTML = [['','الكل',leads.length],['fresh','أرقام جديدة',leads.filter(fresh).length],...S.slice(1).map(s=>[s,s,leads.filter(x=>look(x)===s).length])].map(([v,l,n])=>`<button type="button" data-tab="${v}" aria-pressed="${$('leadStatus').value===v}" ${COL[v]?`style="--sc:${COL[v]};--tc:${tc(v)}"`:''}>${l} <b>${n}</b></button>`).join('');
   const a = shown();
-  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}" class="${done(x)?'done':fresh(x)?'fresh':''}"><td><b>${E(x.name)}</b>${done(x)?'<small><b>تم التواصل</b></small>':fresh(x)?'<small><b>رقم جديد</b></small>':''}<small>${E(x.addr)}</small><small>${E(x.offer)}</small></td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}<br><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td class="lmsg">${msgBox(x)}</td><td>${E(x.contact)}<small>${E(x.date)}</small><small>${E(x.notes)}</small></td>
+  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}" class="${done(x)?'done':fresh(x)?'fresh':''}" style="--sc:${COL[look(x)]||'#fff'};--tc:${tc(look(x))}"><td><b>${E(x.name)}</b>${done(x)?`<small><b>${E(look(x))}</b></small>`:fresh(x)?'<small><b>رقم جديد</b></small>':''}<small>${E(x.addr)}</small><small>${E(x.offer)}</small></td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}<br><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td class="lmsg">${msgBox(x)}</td><td>${E(x.contact)}<small>${E(x.date)}</small><small>${E(x.notes)}</small></td>
    <td><button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
    : `<tr><td colspan="5" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
   window.kamlinMessages?.refresh();
@@ -81,7 +83,7 @@ $('leadRows').onclick = async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return; const x = leads.find(x=>x.id===b.closest('tr').dataset.id); if (!x) return;
   if (b.dataset.act==='copymsg') { const t = b.closest('tr').querySelector('textarea'); try { await navigator.clipboard.writeText(t.value); b.textContent = 'تم النسخ'; setTimeout(() => b.textContent = 'نسخ الرسالة', 2000); } catch (e) { t.focus(); t.select(); } return; }
   if (b.dataset.act==='savemsg') { const t = msgOf(x); if (await save({ ...x, msg:t })) { delete drafts[x.id]; render(); } return; }
-  if (b.dataset.act==='sent') { const d = M().day(); return save({ ...x, sent:d, date:d, status:x.status==='جديد'?'متابعة':x.status }); }
+  if (b.dataset.act==='sent') { const d = M().day(); return save({ ...x, sent:d, date:d, status:x.status==='جديد'?'تم التواصل':x.status }); }
   if (b.dataset.act==='edit') return open(x);
   if (b.dataset.act==='del') { if (!confirm('حذف «'+x.name+'» نهائياً؟')) return;
     const { error } = await sb.from('records').delete().eq('kind','leads').eq('id',x.id); if (error) return alert('لم يتم الحذف: '+error.message);
@@ -91,6 +93,7 @@ $('leadRows').onclick = async e => {
     if (!(await saveBooking(c))) { b.disabled = false; return; }
     if (!bookings.some(y=>y.id===c.id)) bookings.unshift(c); await save({ ...x, moved:true }); renderAll(); }
 };
+$('leadSum').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { $('leadStatus').value = b.dataset.tab; render(); } };
 $('leadAdd').onclick = () => open(); $('leadQ').oninput = $('leadArea').onchange = $('leadStatus').onchange = render;
 $('leadCopy').onclick = async () => { const a = shown(); if (!a.length) return alert('لا توجد جهات للنسخ.');
   const t = a.map((v,i)=>`*${i+1}. ${v.name}*\nالعنوان: ${v.addr||'غير مسجل'}\nالتليفون: ${kamlinPhone.nice(v.phone)||'غير منشور'}${kamlinPhone.wa(v.phone)?'\nواتساب: '+kamlinPhone.href(v.phone):''}`).join('\n\n');

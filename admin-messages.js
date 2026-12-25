@@ -55,7 +55,7 @@ $('mType').onchange = e => { $('mText').value = text(lead(), e.target.value); di
 $('mText').oninput = () => { dirty = true; link(); };
 $('mCopy').onclick = async () => { try { await navigator.clipboard.writeText($('mText').value); say('تم نسخ الرسالة'); } catch (e) { $('mText').select(); say('حدد النص وانسخه يدويًا'); } };
 $('mSave').onclick = async () => { const x = lead(); if (!x) return; const id = cur; if (await L.save({ ...x, msg:$('mText').value })) { pick(id); say('تم حفظ الرسالة لهذه الجهة'); } };
-$('mSent').onclick = async () => { const x = lead(); if (!x) return; const d = day(); if (await L.save({ ...x, sent:d, date:d, status:x.status==='جديد'?'متابعة':x.status })) say('اتسجلت: متابعة بتاريخ اليوم'); };
+$('mSent').onclick = async () => { const x = lead(); if (!x) return; const d = day(); if (await L.save({ ...x, sent:d, date:d, status:x.status==='جديد'?'تم التواصل':x.status })) say('اتسجلت: تم التواصل بتاريخ اليوم'); };
 $('mNext').onclick = () => { const a = L.list(); if (!a.length) return; if (dirty && !confirm('فيه تعديل على الرسالة لم يُحفظ. تنتقل بدون حفظ؟')) return;
   const i = a.findIndex(x=>x.id===cur), o = [...a.slice(i+1), ...a.slice(0,i)], n = o.find(x=>!x.sent && wa(x.phone)); if (n) pick(n.id); else say('كل الجهات اللي عليها موبايل اتبعت لها'); };
 window.kamlinMessages = { refresh, types: Object.keys(T), day, textFor: x => x.msg || T[x.type] || T['عام'], template: k => T[k] || T['عام'], open: id => { switchView('messages'); pick(id); scrollTo(0,0); } };
