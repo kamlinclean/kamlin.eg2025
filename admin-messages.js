@@ -3,7 +3,7 @@
 // General templates only. Messages that name a client live in Supabase (records, kind 'leads', field msg): this repository is public.
 const E = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $ = i => document.getElementById(i), L = window.kamlinLeads;
-const HI = 'السلام عليكم ورحمة الله،\n\nمع حضراتكم شركة *كاملين للنظافة*', END = '\n\nشركة كاملين للنظافة\n01030438805\nwww.kamlinclean.com';
+const HI = 'السلام عليكم ورحمة الله،\n\nمع حضراتكم شركة *كاملين للنظافة*', END = '\n\nشركة كاملين للنظافة\n+201030438805\nwww.kamlinclean.com';
 const VISIT = 'تحبوا نعمل لكم *معاينة مجانية* الأسبوع ده؟', ALL = 'العمال والمعدات والمنظفات والبديل وقت الغياب علينا، بفاتورة شهرية واحدة.';
 const T = {
  'مول': HI+' بالجيزة. حابين نتواصل مع مدير المول أو مسؤول التشغيل بخصوص خدمات النظافة.\n\n*بنقدم للمولات:*\n- نظافة عميقة ليلية بعد مواعيد العمل\n- نظافة ومتابعة الحمامات والممرات\n- نظافة الواجهات الزجاجية\n\nالمعدات والمنظفات علينا، وممكن نبدأ بشغلانة واحدة كتجربة قبل أي عقد. '+VISIT+END,
@@ -34,12 +34,12 @@ $('messages').innerHTML = `<div class="panel"><div class="panel-head wrap"><h3>�
 <div class="mact"><a class="primary wa" id="mWa" target="_blank" rel="noopener">فتح واتساب بالرسالة</a><button class="secondary" id="mCopy">نسخ الرسالة</button><button class="secondary" id="mSave">حفظ النص لهذه الجهة</button><button class="secondary" id="mSent">تم الإرسال</button><button class="secondary" id="mNext">الجهة التالية</button></div><p id="mMsg" role="status"></p></div></div></div>`;
 let cur = '', dirty = false;
 const lead = () => L.list().find(x => x.id === cur), say = t => $('mMsg').textContent = t || '';
-const wa = p => { const d = String(p||'').replace(/\D/g,''); return /^01\d{9}$/.test(d) ? '2'+d : /^201\d{9}$/.test(d) ? d : ''; };
+const wa = kamlinPhone.wa;
 const day = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const text = (x, k) => k === 'own' ? x.msg : T[k] || T['عام'];
 function link(){ const x = lead(), n = x && wa(x.phone); $('mWa').hidden = !n; if (n) $('mWa').href = 'https://wa.me/'+n+'?text='+encodeURIComponent($('mText').value); }
 function info(){ const x = lead(); if (!x) return;
-  $('mInfo').innerHTML = `التليفون: <b>${E(x.phone||'غير مسجل')}</b><br>العنوان: ${E(x.addr||'غير مسجل')}<br>الحالة: ${E(x.status)}${x.sent?'<br>اتبعتت يوم: '+E(x.sent):''}${x.phone && !wa(x.phone) ? '<br><strong>رقم أرضي: اتصل واطلب رقم واتساب أو إيميل المسؤول.</strong>' : !x.phone ? '<br><strong>لا يوجد رقم: محتاجة زيارة أو بحث عن الرقم.</strong>' : ''}${x.notes?'<br>ملاحظات: '+E(x.notes):''}`; }
+  $('mInfo').innerHTML = `التليفون: <b>${phoneLink(x.phone)}</b>${wa(x.phone)?' (اضغط لفتح واتساب)':''}<br>العنوان: ${E(x.addr||'غير مسجل')}<br>الحالة: ${E(x.status)}${x.sent?'<br>اتبعتت يوم: '+E(x.sent):''}${x.phone && !wa(x.phone) ? '<br><strong>رقم أرضي: اتصل واطلب رقم واتساب أو إيميل المسؤول.</strong>' : !x.phone ? '<br><strong>لا يوجد رقم: محتاجة زيارة أو بحث عن الرقم.</strong>' : ''}${x.notes?'<br>ملاحظات: '+E(x.notes):''}`; }
 function pick(id){ cur = id; dirty = false; const x = lead(); if (!x) return; $('mLead').value = id;
   $('mType').innerHTML = (x.msg?'<option value="own">الرسالة الخاصة بالجهة</option>':'') + Object.keys(T).map(k=>`<option>${E(k)}</option>`).join('');
   $('mType').value = x.msg ? 'own' : T[x.type] ? x.type : 'عام'; $('mText').value = text(x, $('mType').value); info(); link(); say(); }

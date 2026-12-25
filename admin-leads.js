@@ -44,7 +44,7 @@ function render(){
   $('leadArea').innerHTML = '<option value="">كل المناطق</option>' + areas.map(a=>`<option>${E(a)}</option>`).join(''); $('leadArea').value = areas.includes(keep) ? keep : '';
   $('leadSum').innerHTML = `<span>الإجمالي <b>${leads.length}</b></span>` + S.map(s => [s, leads.filter(x=>x.status===s).length]).filter(x=>x[1]).map(([s,n])=>`<span>${s} <b>${n}</b></span>`).join('');
   const a = shown();
-  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}"><td><b>${E(x.name)}</b><small>${E(x.offer)}</small></td><td>${E(x.addr)}</td><td>${x.phone?`<a href="tel:${E(x.phone)}">${E(x.phone)}</a>`:'غير مسجل'}</td>
+  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}"><td><b>${E(x.name)}</b><small>${E(x.offer)}</small></td><td>${E(x.addr)}</td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}</td>
    <td><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td>${E(x.contact)}<small>${E(x.date)}</small></td><td>${E(x.notes)}</td>
    <td><button data-act="msg">رسالة</button> <button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
    : `<tr><td colspan="7" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
@@ -63,7 +63,7 @@ function open(x){
   $('leadTitle').textContent = x ? 'تعديل عميل محتمل' : 'عميل محتمل جديد'; $('leadDialog').showModal();
 }
 $('leadForm').onsubmit = async e => { e.preventDefault();
-  const d = { ...(editing || { id:newId(), n:Date.now() }), ...Object.fromEntries(new FormData(e.currentTarget)) };
+  const d = { ...(editing || { id:newId(), n:Date.now() }), ...Object.fromEntries(new FormData(e.currentTarget)) }; d.phone = kamlinPhone.nice(d.phone);
   if (await save(d)) $('leadDialog').close(); };
 $('leadRows').onchange = e => { if (e.target.dataset.act!=='status') return; const x = leads.find(x=>x.id===e.target.closest('tr').dataset.id); if (x) save({ ...x, status:e.target.value }); };
 $('leadRows').onclick = async e => {
@@ -80,7 +80,7 @@ $('leadRows').onclick = async e => {
 };
 $('leadAdd').onclick = () => open(); $('leadQ').oninput = $('leadArea').onchange = $('leadStatus').onchange = render;
 $('leadCopy').onclick = async () => { const a = shown(); if (!a.length) return alert('لا توجد جهات للنسخ.');
-  const t = a.map((v,i)=>`*${i+1}. ${v.name}*\nالعنوان: ${v.addr||'غير مسجل'}\nالتليفون: ${v.phone||'غير منشور'}`).join('\n\n');
+  const t = a.map((v,i)=>`*${i+1}. ${v.name}*\nالعنوان: ${v.addr||'غير مسجل'}\nالتليفون: ${kamlinPhone.nice(v.phone)||'غير منشور'}${kamlinPhone.wa(v.phone)?'\nواتساب: '+kamlinPhone.href(v.phone):''}`).join('\n\n');
   try { await navigator.clipboard.writeText(t); alert('تم نسخ '+a.length+' جهة'); } catch (e) { alert('المتصفح منع النسخ'); } };
 
 // Accepts a JSON array, or the text copied by "نسخ لواتساب"
@@ -96,7 +96,7 @@ $('leadImport').onsubmit = async e => { e.preventDefault(); let a;
   try { a = parse($('leadText').value); if (!Array.isArray(a)) throw 0; } catch (x) { return alert('النص غير مفهوم. انسخ القائمة كاملة وجرّب مرة ثانية.'); }
   const have = new Set(leads.map(x=>x.name)), t = Date.now(), add = [];
   a.forEach((x,i) => { const name = String(x?.name||'').trim(); if (!name || have.has(name)) return; have.add(name);
-    const d = { id:newId(), n:t+i }; FIELDS.forEach(([k]) => d[k] = String(x[k] ?? '')); d.name = name; d.status = S.includes(d.status) ? d.status : 'جديد'; if (typeof x.dist==='number') d.dist = x.dist; add.push(d); });
+    const d = { id:newId(), n:t+i }; FIELDS.forEach(([k]) => d[k] = String(x[k] ?? '')); d.name = name; d.phone = kamlinPhone.nice(d.phone); d.status = S.includes(d.status) ? d.status : 'جديد'; if (typeof x.dist==='number') d.dist = x.dist; add.push(d); });
   if (!add.length) return alert('لا توجد جهات جديدة في النص.');
   const { error } = await sb.from('records').upsert(add.map(row)); if (error) return alert('لم يتم الاستيراد: '+error.message);
   leads.push(...add); $('leadImportDialog').close(); render(); alert('تمت إضافة '+add.length+' جهة'); };
