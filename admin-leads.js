@@ -24,6 +24,7 @@ st.textContent = `
 .lact{display:flex;flex-wrap:wrap;gap:6px}#leads .lact a.primary{color:#fff;direction:rtl;text-decoration:none;font-size:13px}
 @media(max-width:1000px){#leads thead{display:none}#leads table,#leads tbody,#leads tr,#leads td{display:block;width:auto;min-width:0}#leads tr{border-bottom:2px solid var(--line);padding:10px 0}#leads td{border:0;padding:5px 8px}#leads td:empty{display:none}#leads .lmsg{min-width:0}}
 #leads td a{direction:ltr;display:inline-block;color:#0d7680;font-weight:700}
+#leads tr.done>td:nth-child(-n+2){background:#c62828;color:#fff}#leads tr.done>td:nth-child(-n+2) small,#leads tr.done>td:nth-child(2) a{color:#fff}
 #leadForm,#leadImport{padding:22px}
 #leadText{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:inherit}`;
 document.head.appendChild(st);
@@ -51,7 +52,7 @@ function render(){
   $('leadArea').innerHTML = '<option value="">كل المناطق</option>' + areas.map(a=>`<option>${E(a)}</option>`).join(''); $('leadArea').value = areas.includes(keep) ? keep : '';
   $('leadSum').innerHTML = `<span>الإجمالي <b>${leads.length}</b></span>` + S.map(s => [s, leads.filter(x=>x.status===s).length]).filter(x=>x[1]).map(([s,n])=>`<span>${s} <b>${n}</b></span>`).join('');
   const a = shown();
-  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}"><td><b>${E(x.name)}</b><small>${E(x.addr)}</small><small>${E(x.offer)}</small></td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}<br><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td class="lmsg">${msgBox(x)}</td><td>${E(x.contact)}<small>${E(x.date)}</small><small>${E(x.notes)}</small></td>
+  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}" class="${x.sent||(x.status&&x.status!=='جديد')?'done':''}"><td><b>${E(x.name)}</b>${x.sent||(x.status&&x.status!=='جديد')?'<small><b>تم التواصل</b></small>':''}<small>${E(x.addr)}</small><small>${E(x.offer)}</small></td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}<br><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td class="lmsg">${msgBox(x)}</td><td>${E(x.contact)}<small>${E(x.date)}</small><small>${E(x.notes)}</small></td>
    <td><button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
    : `<tr><td colspan="5" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
   window.kamlinMessages?.refresh();
