@@ -2,7 +2,8 @@
 // ===== Kamlin admin: prospective clients (Supabase table: records, kind = 'leads') =====
 // No client data in this file: the repository is public. Data is read after login only.
 const S = ['جديد','متابعة','زيارة','عرض سعر','تعاقد','مغلق','منتهي'];
-const FIELDS = [['name','الجهة'],['phone','التليفون'],['addr','العنوان'],['area','المنطقة'],['offer','العرض المقترح'],['status','الحالة'],['contact','اسم المسؤول'],['date','تاريخ التواصل'],['notes','ملاحظات']];
+const FIELDS = [['name','الجهة'],['phone','التليفون'],['addr','العنوان'],['area','المنطقة'],['type','النوع'],['offer','العرض المقترح'],['status','الحالة'],['contact','اسم المسؤول'],['date','تاريخ التواصل'],['notes','ملاحظات']];
+const TYPES = ['عام','مول','عيادة أو مركز طبي','حضانة أو مدرسة','مساحة عمل أو مكاتب','جيم','إدارة عقارات'];
 const E = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $ = i => document.getElementById(i);
 const newId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -27,6 +28,7 @@ $('leads').innerHTML = `<div class="panel"><div class="panel-head wrap"><h3>🎯
 <div class="table-wrap"><table><thead><tr><th>الجهة</th><th>العنوان</th><th>التليفون</th><th>الحالة</th><th>المسؤول والتواصل</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>`;
 document.body.insertAdjacentHTML('beforeend', `<dialog id="leadDialog"><form id="leadForm"><div class="dialog-head"><h3 id="leadTitle"></h3><button type="button" class="x" data-lclose aria-label="إغلاق">×</button></div><div class="form-grid">${FIELDS.map(([k,l]) =>
  k==='status' ? `<label>${l}<select name="status">${S.map(s=>`<option>${s}</option>`).join('')}</select></label>`
+ : k==='type' ? `<label>${l}<select name="type">${TYPES.map(s=>`<option>${s}</option>`).join('')}</select></label>`
  : k==='notes' ? `<label class="wide">${l}<textarea name="notes" rows="3"></textarea></label>`
  : `<label>${l}<input name="${k}" ${k==='date'?'type="date"':k==='phone'?'type="tel"':''} ${k==='name'?'required':''}></label>`).join('')}</div><div class="dialog-actions"><button type="button" class="secondary" data-lclose>إلغاء</button><button class="primary" type="submit">حفظ</button></div></form></dialog>
 <dialog id="leadImportDialog"><form id="leadImport"><div class="dialog-head"><h3>استيراد عملاء محتملين</h3><button type="button" class="x" data-lclose aria-label="إغلاق">×</button></div><p>الصق القائمة المنسوخة من صفحة العملاء. الجهات الموجودة بنفس الاسم لا تتكرر.</p><textarea id="leadText" rows="10" required aria-label="نص القائمة"></textarea><div class="dialog-actions"><button type="button" class="secondary" data-lclose>إلغاء</button><button class="primary" type="submit">استيراد</button></div></form></dialog>`);
@@ -44,9 +46,11 @@ function render(){
   const a = shown();
   $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}"><td><b>${E(x.name)}</b><small>${E(x.offer)}</small></td><td>${E(x.addr)}</td><td>${x.phone?`<a href="tel:${E(x.phone)}">${E(x.phone)}</a>`:'غير مسجل'}</td>
    <td><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td>${E(x.contact)}<small>${E(x.date)}</small></td><td>${E(x.notes)}</td>
-   <td><button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
+   <td><button data-act="msg">رسالة</button> <button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
    : `<tr><td colspan="7" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
+  window.kamlinMessages?.refresh();
 }
+window.kamlinLeads = { list: () => leads, save };
 async function save(d){
   const { error } = await sb.from('records').upsert(row(d));
   if (error) { alert('لم يتم الحفظ: ' + error.message); render(); return false; }
@@ -55,7 +59,7 @@ async function save(d){
 }
 function open(x){
   editing = x || null; const f = $('leadForm'); f.reset();
-  if (x) FIELDS.forEach(([k]) => f.elements[k].value = x[k] ?? '');
+  if (x) FIELDS.forEach(([k]) => f.elements[k].value = x[k] || (k==='type' ? 'عام' : ''));
   $('leadTitle').textContent = x ? 'تعديل عميل محتمل' : 'عميل محتمل جديد'; $('leadDialog').showModal();
 }
 $('leadForm').onsubmit = async e => { e.preventDefault();
@@ -64,6 +68,7 @@ $('leadForm').onsubmit = async e => { e.preventDefault();
 $('leadRows').onchange = e => { if (e.target.dataset.act!=='status') return; const x = leads.find(x=>x.id===e.target.closest('tr').dataset.id); if (x) save({ ...x, status:e.target.value }); };
 $('leadRows').onclick = async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return; const x = leads.find(x=>x.id===b.closest('tr').dataset.id); if (!x) return;
+  if (b.dataset.act==='msg') return window.kamlinMessages.open(x.id);
   if (b.dataset.act==='edit') return open(x);
   if (b.dataset.act==='del') { if (!confirm('حذف «'+x.name+'» نهائياً؟')) return;
     const { error } = await sb.from('records').delete().eq('kind','leads').eq('id',x.id); if (error) return alert('لم يتم الحذف: '+error.message);
