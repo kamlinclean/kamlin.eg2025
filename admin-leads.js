@@ -1,11 +1,11 @@
 (function(){
 // ===== Kamlin admin: prospective clients (Supabase table: records, kind = 'leads') =====
 // No client data in this file: the repository is public. Data is read after login only.
-const S = ['جديد','تم التواصل','متابعة','زيارة','عرض سعر','تعاقد','مغلق','منتهي'];
+const S = ['جديد','تم التواصل','زيارة','عرض سعر','تعاقد','مغلق','منتهي'];
 const FIELDS = [['name','الجهة'],['phone','التليفون'],['addr','العنوان'],['area','المنطقة'],['type','النوع'],['offer','العرض المقترح'],['status','الحالة'],['contact','اسم المسؤول'],['date','تاريخ التواصل'],['notes','ملاحظات']];
 const TYPES = ['عام','مول','مستشفى','عيادة أو مركز طبي','حضانة أو مدرسة','مساحة عمل أو مكاتب','جيم','فندق','قاعة أفراح','إدارة عقارات'];
 const done = x => !!x.sent || (!!x.status && x.status!=='جديد'), fresh = x => !!x.fresh && !done(x);
-const COL = {"fresh":"#c9f2d1","تم التواصل":"#c62828","متابعة":"#ffd23f","زيارة":"#1565c0","عرض سعر":"#b04a00","تعاقد":"#1b6e35","مغلق":"#5f6368","منتهي":"#6a1b9a"}, look = x => !done(x) ? '' : x.status && x.status!=='جديد' ? x.status : 'تم التواصل', tc = v => v==='fresh' ? '#12351b' : v==='متابعة' ? '#2b2100' : '#fff';
+const COL = {"fresh":"#c9f2d1","تم التواصل":"#c62828","زيارة":"#1565c0","عرض سعر":"#b04a00","تعاقد":"#1b6e35","مغلق":"#5f6368","منتهي":"#6a1b9a"}, look = x => !done(x) ? '' : x.status && x.status!=='جديد' ? x.status : 'تم التواصل', tc = v => v==='fresh' ? '#12351b' : '#fff';
 const E = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $ = i => document.getElementById(i);
 const newId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -120,7 +120,7 @@ $('leadImport').onsubmit = async e => { e.preventDefault(); let a;
 async function load(){
   const { data, error } = await sb.from('records').select('id,data').eq('kind','leads');
   if (error) { console.error(error); return; }
-  leads = data.map(x => ({ ...x.data, id:x.id })).sort((a,b)=>fresh(b)-fresh(a)||(a.n||0)-(b.n||0)); render();
+  leads = data.map(x => ({ ...x.data, id:x.id, status:x.data.status==='متابعة' ? S[1] : x.data.status })).sort((a,b)=>fresh(b)-fresh(a)||(a.n||0)-(b.n||0)); render();
 }
 const prev = window.kamlinAfterLoad;
 window.kamlinAfterLoad = () => { prev && prev(); load(); };
