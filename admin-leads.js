@@ -3,11 +3,15 @@
 // No client data in this file: the repository is public. Data is read after login only.
 const S = ['جديد','متابعة','زيارة','عرض سعر','تعاقد','مغلق','منتهي'];
 const FIELDS = [['name','الجهة'],['phone','التليفون'],['addr','العنوان'],['area','المنطقة'],['type','النوع'],['offer','العرض المقترح'],['status','الحالة'],['contact','اسم المسؤول'],['date','تاريخ التواصل'],['notes','ملاحظات']];
-const TYPES = ['عام','مول','عيادة أو مركز طبي','حضانة أو مدرسة','مساحة عمل أو مكاتب','جيم','إدارة عقارات'];
+const TYPES = ['عام','مول','مستشفى','عيادة أو مركز طبي','حضانة أو مدرسة','مساحة عمل أو مكاتب','جيم','إدارة عقارات'];
 const E = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $ = i => document.getElementById(i);
 const newId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-let leads = [], editing = null;
+let leads = [], editing = null; const drafts = {};
+const M = () => window.kamlinMessages, msgOf = x => drafts[x.id] ?? M()?.textFor(x) ?? '';
+const waHref = (x, t) => { const n = kamlinPhone.wa(x.phone); return n ? 'https://wa.me/'+n+'?text='+encodeURIComponent(t) : ''; };
+function msgBox(x){ if (!M()) return ''; const t = msgOf(x), h = waHref(x, t), own = x.msg && drafts[x.id]==null, k = own ? 'own' : M().types.find(k=>M().template(k)===drafts[x.id]) || (M().types.includes(x.type) ? x.type : 'عام');
+  return `<select data-act="kind" aria-label="نوع الرسالة">${x.msg?`<option value="own" ${own?'selected':''}>رسالة خاصة بالجهة</option>`:''}${M().types.map(y=>`<option value="${E(y)}" ${y===k?'selected':''}>رسالة: ${E(y)}</option>`).join('')}</select><textarea data-act="text" rows="7" aria-label="رسالة ${E(x.name)}">${E(t)}</textarea><div class="lact"><button class="primary" data-act="copymsg">نسخ الرسالة</button>${h?`<a class="primary" data-wa target="_blank" rel="noopener" href="${E(h)}">واتساب بالرسالة</a>`:''}<button class="secondary" data-act="sent">تم الإرسال</button><button class="secondary" data-act="savemsg">حفظ النص</button></div>${x.sent?`<small>اتبعتت يوم ${E(x.sent)}</small>`:''}`; }
 
 const st = document.createElement('style');
 st.textContent = `
@@ -16,6 +20,9 @@ st.textContent = `
 #leads .lsum span{background:#f3fbfc;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px}
 #leads td{vertical-align:top}#leads td small{color:var(--muted);display:block}
 #leads td select{border:1px solid var(--line);border-radius:8px;padding:7px;font-family:inherit;background:#fff}
+#leads .lmsg{min-width:330px}#leads .lmsg select,#leads .lmsg textarea{width:100%;box-sizing:border-box}#leads .lmsg textarea{border:1px solid var(--line);border-radius:9px;padding:9px;margin:7px 0;font-family:inherit;font-size:14px;line-height:1.7;resize:vertical}
+.lact{display:flex;flex-wrap:wrap;gap:6px}#leads .lact a.primary{color:#fff;direction:rtl;text-decoration:none;font-size:13px}
+@media(max-width:1000px){#leads thead{display:none}#leads table,#leads tbody,#leads tr,#leads td{display:block;width:auto;min-width:0}#leads tr{border-bottom:2px solid var(--line);padding:10px 0}#leads td{border:0;padding:5px 8px}#leads td:empty{display:none}#leads .lmsg{min-width:0}}
 #leads td a{direction:ltr;display:inline-block;color:#0d7680;font-weight:700}
 #leadForm,#leadImport{padding:22px}
 #leadText{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:inherit}`;
@@ -25,7 +32,7 @@ $('leads').innerHTML = `<div class="panel"><div class="panel-head wrap"><h3>🎯
 <input id="leadQ" placeholder="بحث بالاسم أو العنوان أو الرقم" aria-label="بحث"><select id="leadArea" aria-label="المنطقة"></select><select id="leadStatus" aria-label="الحالة"><option value="">كل الحالات</option>${S.map(s=>`<option>${s}</option>`).join('')}</select>
 <button class="primary" id="leadAdd">+ عميل محتمل</button><button class="secondary" id="leadCopy">نسخ لواتساب</button><button class="secondary" id="leadImp">استيراد</button></div></div>
 <div class="lsum" id="leadSum"></div>
-<div class="table-wrap"><table><thead><tr><th>الجهة</th><th>العنوان</th><th>التليفون</th><th>الحالة</th><th>المسؤول والتواصل</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>`;
+<div class="table-wrap"><table><thead><tr><th>الجهة والعنوان</th><th>التليفون والحالة</th><th>الرسالة</th><th>المسؤول والملاحظات</th><th>إجراء</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>`;
 document.body.insertAdjacentHTML('beforeend', `<dialog id="leadDialog"><form id="leadForm"><div class="dialog-head"><h3 id="leadTitle"></h3><button type="button" class="x" data-lclose aria-label="إغلاق">×</button></div><div class="form-grid">${FIELDS.map(([k,l]) =>
  k==='status' ? `<label>${l}<select name="status">${S.map(s=>`<option>${s}</option>`).join('')}</select></label>`
  : k==='type' ? `<label>${l}<select name="type">${TYPES.map(s=>`<option>${s}</option>`).join('')}</select></label>`
@@ -44,10 +51,9 @@ function render(){
   $('leadArea').innerHTML = '<option value="">كل المناطق</option>' + areas.map(a=>`<option>${E(a)}</option>`).join(''); $('leadArea').value = areas.includes(keep) ? keep : '';
   $('leadSum').innerHTML = `<span>الإجمالي <b>${leads.length}</b></span>` + S.map(s => [s, leads.filter(x=>x.status===s).length]).filter(x=>x[1]).map(([s,n])=>`<span>${s} <b>${n}</b></span>`).join('');
   const a = shown();
-  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}"><td><b>${E(x.name)}</b><small>${E(x.offer)}</small></td><td>${E(x.addr)}</td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}</td>
-   <td><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td>${E(x.contact)}<small>${E(x.date)}</small></td><td>${E(x.notes)}</td>
-   <td><button data-act="msg">رسالة</button> <button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
-   : `<tr><td colspan="7" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
+  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}"><td><b>${E(x.name)}</b><small>${E(x.addr)}</small><small>${E(x.offer)}</small></td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}<br><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td class="lmsg">${msgBox(x)}</td><td>${E(x.contact)}<small>${E(x.date)}</small><small>${E(x.notes)}</small></td>
+   <td><button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
+   : `<tr><td colspan="5" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
   window.kamlinMessages?.refresh();
 }
 window.kamlinLeads = { list: () => leads, save };
@@ -65,10 +71,14 @@ function open(x){
 $('leadForm').onsubmit = async e => { e.preventDefault();
   const d = { ...(editing || { id:newId(), n:Date.now() }), ...Object.fromEntries(new FormData(e.currentTarget)) }; d.phone = kamlinPhone.nice(d.phone);
   if (await save(d)) $('leadDialog').close(); };
-$('leadRows').onchange = e => { if (e.target.dataset.act!=='status') return; const x = leads.find(x=>x.id===e.target.closest('tr').dataset.id); if (x) save({ ...x, status:e.target.value }); };
+$('leadRows').oninput = e => { if (e.target.dataset.act!=='text') return; const r = e.target.closest('tr'), x = leads.find(x=>x.id===r.dataset.id), a = r.querySelector('[data-wa]'); drafts[x.id] = e.target.value; if (a) a.href = waHref(x, e.target.value); };
+$('leadRows').onchange = e => { if (e.target.dataset.act==='kind') { const x = leads.find(x=>x.id===e.target.closest('tr').dataset.id), k = e.target.value; if (k==='own') { delete drafts[x.id]; render(); } else { drafts[x.id] = M().template(k); save({ ...x, type:k }); } return; }
+  if (e.target.dataset.act!=='status') return; const x = leads.find(x=>x.id===e.target.closest('tr').dataset.id); if (x) save({ ...x, status:e.target.value }); };
 $('leadRows').onclick = async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return; const x = leads.find(x=>x.id===b.closest('tr').dataset.id); if (!x) return;
-  if (b.dataset.act==='msg') return window.kamlinMessages.open(x.id);
+  if (b.dataset.act==='copymsg') { const t = b.closest('tr').querySelector('textarea'); try { await navigator.clipboard.writeText(t.value); b.textContent = 'تم النسخ'; setTimeout(() => b.textContent = 'نسخ الرسالة', 2000); } catch (e) { t.focus(); t.select(); } return; }
+  if (b.dataset.act==='savemsg') { const t = msgOf(x); if (await save({ ...x, msg:t })) { delete drafts[x.id]; render(); } return; }
+  if (b.dataset.act==='sent') { const d = M().day(); return save({ ...x, sent:d, date:d, status:x.status==='جديد'?'متابعة':x.status }); }
   if (b.dataset.act==='edit') return open(x);
   if (b.dataset.act==='del') { if (!confirm('حذف «'+x.name+'» نهائياً؟')) return;
     const { error } = await sb.from('records').delete().eq('kind','leads').eq('id',x.id); if (error) return alert('لم يتم الحذف: '+error.message);
