@@ -1,0 +1,108 @@
+(function(){
+// ===== Kamlin admin: prospective clients (Supabase table: records, kind = 'leads') =====
+// No client data in this file: the repository is public. Data is read after login only.
+const S = ['جديد','متابعة','زيارة','عرض سعر','تعاقد','مغلق','منتهي'];
+const FIELDS = [['name','الجهة'],['phone','التليفون'],['addr','العنوان'],['area','المنطقة'],['offer','العرض المقترح'],['status','الحالة'],['contact','اسم المسؤول'],['date','تاريخ التواصل'],['notes','ملاحظات']];
+const E = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $ = i => document.getElementById(i);
+const newId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+let leads = [], editing = null;
+
+const st = document.createElement('style');
+st.textContent = `
+#leads .filters{flex-wrap:wrap}
+#leads .lsum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+#leads .lsum span{background:#f3fbfc;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px}
+#leads td{vertical-align:top}#leads td small{color:var(--muted);display:block}
+#leads td select{border:1px solid var(--line);border-radius:8px;padding:7px;font-family:inherit;background:#fff}
+#leads td a{direction:ltr;display:inline-block;color:#0d7680;font-weight:700}
+#leadForm,#leadImport{padding:22px}
+#leadText{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:inherit}`;
+document.head.appendChild(st);
+
+$('leads').innerHTML = `<div class="panel"><div class="panel-head wrap"><h3>🎯 العملاء المحتملون</h3><div class="filters">
+<input id="leadQ" placeholder="بحث بالاسم أو العنوان أو الرقم" aria-label="بحث"><select id="leadArea" aria-label="المنطقة"></select><select id="leadStatus" aria-label="الحالة"><option value="">كل الحالات</option>${S.map(s=>`<option>${s}</option>`).join('')}</select>
+<button class="primary" id="leadAdd">+ عميل محتمل</button><button class="secondary" id="leadCopy">نسخ لواتساب</button><button class="secondary" id="leadImp">استيراد</button></div></div>
+<div class="lsum" id="leadSum"></div>
+<div class="table-wrap"><table><thead><tr><th>الجهة</th><th>العنوان</th><th>التليفون</th><th>الحالة</th><th>المسؤول والتواصل</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>`;
+document.body.insertAdjacentHTML('beforeend', `<dialog id="leadDialog"><form id="leadForm"><div class="dialog-head"><h3 id="leadTitle"></h3><button type="button" class="x" data-lclose aria-label="إغلاق">×</button></div><div class="form-grid">${FIELDS.map(([k,l]) =>
+ k==='status' ? `<label>${l}<select name="status">${S.map(s=>`<option>${s}</option>`).join('')}</select></label>`
+ : k==='notes' ? `<label class="wide">${l}<textarea name="notes" rows="3"></textarea></label>`
+ : `<label>${l}<input name="${k}" ${k==='date'?'type="date"':k==='phone'?'type="tel"':''} ${k==='name'?'required':''}></label>`).join('')}</div><div class="dialog-actions"><button type="button" class="secondary" data-lclose>إلغاء</button><button class="primary" type="submit">حفظ</button></div></form></dialog>
+<dialog id="leadImportDialog"><form id="leadImport"><div class="dialog-head"><h3>استيراد عملاء محتملين</h3><button type="button" class="x" data-lclose aria-label="إغلاق">×</button></div><p>الصق القائمة المنسوخة من صفحة العملاء. الجهات الموجودة بنفس الاسم لا تتكرر.</p><textarea id="leadText" rows="10" required aria-label="نص القائمة"></textarea><div class="dialog-actions"><button type="button" class="secondary" data-lclose>إلغاء</button><button class="primary" type="submit">استيراد</button></div></form></dialog>`);
+document.querySelectorAll('[data-lclose]').forEach(b => b.onclick = () => b.closest('dialog').close());
+['leadDialog','leadImportDialog'].forEach(i => $(i).addEventListener('click', e => { if (e.target === $(i)) $(i).close(); }));
+
+const row = d => { const { id, ...data } = d; return { kind:'leads', id, data, updated_at:new Date().toISOString() }; };
+const shown = () => { const q = $('leadQ').value.trim().toLowerCase(), a = $('leadArea').value, s = $('leadStatus').value;
+  return leads.filter(x => (!a || x.area===a) && (!s || x.status===s) && (!q || [x.name,x.addr,x.phone,x.contact,x.notes].join(' ').toLowerCase().includes(q))); };
+
+function render(){
+  const areas = [...new Set(leads.map(x=>x.area).filter(Boolean))], keep = $('leadArea').value;
+  $('leadArea').innerHTML = '<option value="">كل المناطق</option>' + areas.map(a=>`<option>${E(a)}</option>`).join(''); $('leadArea').value = areas.includes(keep) ? keep : '';
+  $('leadSum').innerHTML = `<span>الإجمالي <b>${leads.length}</b></span>` + S.map(s => [s, leads.filter(x=>x.status===s).length]).filter(x=>x[1]).map(([s,n])=>`<span>${s} <b>${n}</b></span>`).join('');
+  const a = shown();
+  $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}"><td><b>${E(x.name)}</b><small>${E(x.offer)}</small></td><td>${E(x.addr)}</td><td>${x.phone?`<a href="tel:${E(x.phone)}">${E(x.phone)}</a>`:'غير مسجل'}</td>
+   <td><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td>${E(x.contact)}<small>${E(x.date)}</small></td><td>${E(x.notes)}</td>
+   <td><button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
+   : `<tr><td colspan="7" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
+}
+async function save(d){
+  const { error } = await sb.from('records').upsert(row(d));
+  if (error) { alert('لم يتم الحفظ: ' + error.message); render(); return false; }
+  const n = leads.findIndex(x=>x.id===d.id); if (n>=0) leads[n] = d; else leads.push(d);
+  render(); return true;
+}
+function open(x){
+  editing = x || null; const f = $('leadForm'); f.reset();
+  if (x) FIELDS.forEach(([k]) => f.elements[k].value = x[k] ?? '');
+  $('leadTitle').textContent = x ? 'تعديل عميل محتمل' : 'عميل محتمل جديد'; $('leadDialog').showModal();
+}
+$('leadForm').onsubmit = async e => { e.preventDefault();
+  const d = { ...(editing || { id:newId(), n:Date.now() }), ...Object.fromEntries(new FormData(e.currentTarget)) };
+  if (await save(d)) $('leadDialog').close(); };
+$('leadRows').onchange = e => { if (e.target.dataset.act!=='status') return; const x = leads.find(x=>x.id===e.target.closest('tr').dataset.id); if (x) save({ ...x, status:e.target.value }); };
+$('leadRows').onclick = async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return; const x = leads.find(x=>x.id===b.closest('tr').dataset.id); if (!x) return;
+  if (b.dataset.act==='edit') return open(x);
+  if (b.dataset.act==='del') { if (!confirm('حذف «'+x.name+'» نهائياً؟')) return;
+    const { error } = await sb.from('records').delete().eq('kind','leads').eq('id',x.id); if (error) return alert('لم يتم الحذف: '+error.message);
+    leads = leads.filter(y=>y.id!==x.id); return render(); }
+  if (b.dataset.act==='move') { b.disabled = true;
+    const c = { id:'KML-'+x.id, date:new Date().toISOString().slice(0,10), name:x.name, phone:x.phone||'غير مسجل', service:x.offer||'عقد نظافة', area:x.area||'', notes:[x.addr,x.notes].filter(Boolean).join(' | '), status:'تعاقد', assignedTo:'', followUp:'', quote:'', warranty:'' };
+    if (!(await saveBooking(c))) { b.disabled = false; return; }
+    if (!bookings.some(y=>y.id===c.id)) bookings.unshift(c); await save({ ...x, moved:true }); renderAll(); }
+};
+$('leadAdd').onclick = () => open(); $('leadQ').oninput = $('leadArea').onchange = $('leadStatus').onchange = render;
+$('leadCopy').onclick = async () => { const a = shown(); if (!a.length) return alert('لا توجد جهات للنسخ.');
+  const t = a.map((v,i)=>`*${i+1}. ${v.name}*\nالعنوان: ${v.addr||'غير مسجل'}\nالتليفون: ${v.phone||'غير منشور'}`).join('\n\n');
+  try { await navigator.clipboard.writeText(t); alert('تم نسخ '+a.length+' جهة'); } catch (e) { alert('المتصفح منع النسخ'); } };
+
+// Accepts a JSON array, or the text copied by "نسخ لواتساب"
+function parse(t){
+  t = t.trim();
+  if (t[0]==='[') return JSON.parse(t);
+  const none = v => /^(غير مسجل|غير منشور)$/.test(v) ? '' : v;
+  return t.split(/\n\s*\n/).map(b => { const l = b.split('\n').map(x=>x.trim()), m = l[0].match(/^\*?\s*\d+\.\s*(.+?)\s*\*?$/); if (!m) return null;
+    const g = k => none((l.find(x=>x.startsWith(k+':'))||'').slice(k.length+1).trim()); return { name:m[1], addr:g('العنوان'), phone:g('التليفون') }; }).filter(Boolean);
+}
+$('leadImp').onclick = () => { $('leadText').value = ''; $('leadImportDialog').showModal(); };
+$('leadImport').onsubmit = async e => { e.preventDefault(); let a;
+  try { a = parse($('leadText').value); if (!Array.isArray(a)) throw 0; } catch (x) { return alert('النص غير مفهوم. انسخ القائمة كاملة وجرّب مرة ثانية.'); }
+  const have = new Set(leads.map(x=>x.name)), t = Date.now(), add = [];
+  a.forEach((x,i) => { const name = String(x?.name||'').trim(); if (!name || have.has(name)) return; have.add(name);
+    const d = { id:newId(), n:t+i }; FIELDS.forEach(([k]) => d[k] = String(x[k] ?? '')); d.name = name; d.status = S.includes(d.status) ? d.status : 'جديد'; if (typeof x.dist==='number') d.dist = x.dist; add.push(d); });
+  if (!add.length) return alert('لا توجد جهات جديدة في النص.');
+  const { error } = await sb.from('records').upsert(add.map(row)); if (error) return alert('لم يتم الاستيراد: '+error.message);
+  leads.push(...add); $('leadImportDialog').close(); render(); alert('تمت إضافة '+add.length+' جهة'); };
+
+async function load(){
+  const { data, error } = await sb.from('records').select('id,data').eq('kind','leads');
+  if (error) { console.error(error); return; }
+  leads = data.map(x => ({ ...x.data, id:x.id })).sort((a,b)=>(a.n||0)-(b.n||0)); render();
+}
+const prev = window.kamlinAfterLoad;
+window.kamlinAfterLoad = () => { prev && prev(); load(); };
+render();
+sb.auth.getSession().then(r => { if (r.data && r.data.session) load(); });
+})();
