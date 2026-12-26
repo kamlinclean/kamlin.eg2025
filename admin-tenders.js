@@ -63,7 +63,7 @@ function renderTenders(){
   sec.innerHTML = `<div class="panel">
    <div class="panel-head wrap"><h3>📑 حاسبة المناقصات</h3>
     <div class="filters"><select id="tSel">${tenders.map(x=>`<option value="${E(x.id)}" ${x.id===t.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>
-    <button class="primary" id="tSave">حفظ</button><button class="secondary" id="tNew">+ مناقصة جديدة</button><button class="secondary" id="tCopy">نسخ كمناقصة جديدة</button><button class="danger" id="tDel">حذف</button></div></div>
+    <button class="primary" id="tSave">حفظ</button><button class="secondary" id="tNew">+ مناقصة جديدة</button><button class="secondary" id="tInv">🧾 عرض سعر / فاتورة شهرية</button><button class="secondary" id="tCopy">نسخ كمناقصة جديدة</button><button class="danger" id="tDel">حذف</button></div></div>
    <div class="tmeta">
     <label>اسم المناقصة<input id="t_name" value="${E(t.name)}"></label>
     <label>الجهة<input id="t_entity" value="${E(t.entity)}"></label>
@@ -82,7 +82,7 @@ function renderTenders(){
    <p class="empty" style="text-align:right">الأرقام تقديرات تُراجع قبل التقديم. تقدير الجهة = التأمين الابتدائي ÷ 1.5% (حد أدنى، قانون 182/2018).</p>
   </div>`;
   $('tSel').onchange = e => { pick(e.target.value); };
-  $('tSave').onclick = saveTender; $('tNew').onclick = () => newTender(false); $('tCopy').onclick = copyTender; $('tDel').onclick = delTender;
+  $('tSave').onclick = saveTender; $('tNew').onclick = () => newTender(false); $('tCopy').onclick = copyTender; $('tInv').onclick = invoiceTender; $('tDel').onclick = delTender;
   $('tInputs').oninput = e => { const k = e.target.dataset.k; if(k){ V[k] = parseFloat(e.target.value)||0; recalc(); } };
   recalc();
 }
@@ -116,6 +116,12 @@ async function newTender(fromCur){
   const { error } = await sb.from('tenders').insert({ id:t.id, name:t.name, entity:t.entity||null, opening_date:t.opening_date||null, location:t.location||null, status:t.status, values:t.values, warning:t.warning||null });
   if(error) return alert('لم يتم الإنشاء: '+error.message);
   tenders.unshift(t); pick(id);
+}
+// The calculator's monthly price before VAT becomes one line: an invoice for a won tender, a quote otherwise.
+function invoiceTender(){
+  const m = readMeta(), r = calc(V);
+  window.kamlinInvoices.start({ doc_type: m.status==='فزنا' ? 'invoice' : 'quote', customer_name:m.entity||m.name, customer_address:m.location||'', vat_mode:'add', vat_rate:V.vat,
+    items:[{ name:'أعمال نظافة شهرية – '+m.name, unit:'شهر', qty:1, price:Math.round(r.pre*100)/100, min:0, useMin:false }] });
 }
 function copyTender(){ newTender(true); }
 async function delTender(){
