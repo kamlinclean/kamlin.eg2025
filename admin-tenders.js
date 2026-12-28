@@ -62,7 +62,7 @@ function renderTenders(){
   const t = cur;
   sec.innerHTML = `<div class="panel">
    <div class="panel-head wrap"><h3>📑 حاسبة المناقصات</h3>
-    <div class="filters"><select id="tSel">${tenders.map(x=>`<option value="${E(x.id)}" ${x.id===t.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>
+    <div class="filters tbar"><select id="tSel" aria-label="اختر المناقصة">${tenders.map(x=>`<option value="${E(x.id)}" ${x.id===t.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>
     <button class="primary" id="tSave">حفظ</button><button class="secondary" id="tNew">+ مناقصة جديدة</button><button class="secondary" id="tInv">🧾 عرض سعر / فاتورة شهرية</button><button class="secondary" id="tCopy">نسخ كمناقصة جديدة</button><button class="danger" id="tDel">حذف</button></div></div>
    <div class="tmeta">
     <label>اسم المناقصة<input id="t_name" value="${E(t.name)}"></label>

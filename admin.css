@@ -38,3 +38,17 @@ button.primary,.primary{background:var(--turq)}
 
 /* .panel-head button turned primary buttons turquoise on turquoise */
 .panel-head button.primary{background:var(--turq);color:#fff}
+
+/* Tenders toolbar: real buttons that stay inside the card */
+.tbar{flex-wrap:wrap;min-width:0;max-width:100%}
+.tbar select{min-width:0;max-width:100%;background:#fff}
+.panel-head .tbar button{min-height:44px;padding:9px 15px;border-radius:10px;font-size:14px}
+.panel-head .tbar button.secondary{background:#fff;color:var(--dark);border:1px solid #b9d3d8}
+.panel-head .tbar button.danger{background:#fff0f0;color:#a32020;border:1px solid #f0caca}
+@media(max-width:850px){
+ .tbar{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .tbar #tSel,.tbar #tInv{grid-column:1/-1;width:100%}
+ .panel-head .tbar button{white-space:normal;width:100%}
+ .tmeta label{min-width:0}
+ .tmeta input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:42px;background:#fff}
+}
