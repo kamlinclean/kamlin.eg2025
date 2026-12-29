@@ -25,6 +25,9 @@ st.textContent = `
 .twarn{background:#fff6f6;border-right:4px solid #990f3d;padding:10px 12px;border-radius:8px;margin-top:10px;white-space:pre-wrap}
 .pl input,.pl select{width:100%;min-width:70px}
 .pl td{vertical-align:top}
+.tp h2{font-size:12pt;color:#0b2a4a;margin:14px 0 5px;break-after:avoid}.tp h2.nm{font-size:14pt;color:#0d7680}.tp td,.tp th{padding:4px 7px;font-size:9.5pt}.tp td+td,.tp th+th{text-align:left}.tp .b td{font-weight:800;color:#0d7680;background:#eef8f9}.tp .w{white-space:pre-wrap;font-size:9.5pt;margin-top:8px}
+.tp .cmp td,.tp .cmp th{font-size:8pt;padding:4px}.tp .cmp td:first-child{width:27%}
+.tk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.tk div{background:#eef8f9;padding:8px;font-size:9pt}.tk b{display:block;font-size:14pt}
 .st-معتمد{color:#0a7a3e;font-weight:700}.st-مقترح{color:#a36b00}.st-يحتاج{color:#990f3d}
 `;
 document.head.appendChild(st);
@@ -63,7 +66,7 @@ function renderTenders(){
   sec.innerHTML = `<div class="panel">
    <div class="panel-head wrap"><h3>📑 حاسبة المناقصات</h3>
     <div class="filters tbar"><select id="tSel" aria-label="اختر المناقصة">${tenders.map(x=>`<option value="${E(x.id)}" ${x.id===t.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>
-    <button class="primary" id="tSave">حفظ</button><button class="secondary" id="tNew">+ مناقصة جديدة</button><button class="secondary" id="tInv">🧾 عرض سعر / فاتورة شهرية</button><button class="secondary" id="tCopy">نسخ كمناقصة جديدة</button><button class="danger" id="tDel">حذف</button></div></div>
+    <button class="primary" id="tSave">حفظ</button><button class="secondary" id="tNew">+ مناقصة جديدة</button><button class="secondary" id="tInv">🧾 عرض سعر / فاتورة شهرية</button><button class="secondary" id="tPrint">🖨️ طباعة المناقصة</button><button class="secondary" id="tPrintAll">🖨️ طباعة كل المناقصات</button><button class="secondary" id="tCopy">نسخ كمناقصة جديدة</button><button class="danger" id="tDel">حذف</button></div></div>
    <div class="tmeta">
     <label>اسم المناقصة<input id="t_name" value="${E(t.name)}"></label>
     <label>الجهة<input id="t_entity" value="${E(t.entity)}"></label>
@@ -82,7 +85,7 @@ function renderTenders(){
    <p class="empty" style="text-align:right">الأرقام تقديرات تُراجع قبل التقديم. تقدير الجهة = التأمين الابتدائي ÷ 1.5% (حد أدنى، قانون 182/2018).</p>
   </div>`;
   $('tSel').onchange = e => { pick(e.target.value); };
-  $('tSave').onclick = saveTender; $('tNew').onclick = () => newTender(false); $('tCopy').onclick = copyTender; $('tInv').onclick = invoiceTender; $('tDel').onclick = delTender;
+  $('tSave').onclick = saveTender; $('tNew').onclick = () => newTender(false); $('tCopy').onclick = copyTender; $('tInv').onclick = invoiceTender; $('tDel').onclick = delTender; $('tPrint').onclick = printTender; $('tPrintAll').onclick = printTenders;
   $('tInputs').oninput = e => { const k = e.target.dataset.k; if(k){ V[k] = parseFloat(e.target.value)||0; recalc(); } };
   recalc();
 }
@@ -91,7 +94,7 @@ function recalc(){
   $('tKpi').innerHTML = `<div class="big"><span>قيمة العطاء الشهرية شاملة الضريبة</span><b>${fmt(r.tot)}</b><span>سنوياً ${fmt(r.yr)} ج</span></div>
    <div><span>صافي الربح شهرياً</span><b>${fmt(r.profit)}</b><span>${fmt(r.profit*v.m)} سنوياً</span></div>
    <div><span>سعر الفرد شهرياً شامل الضريبة</span><b>${fmt(r.heads? r.labP*(1+v.vat/100)/r.heads : 0)}</b><span>${r.heads} فرد</span></div>
-   <div><span>عرضنا ÷ الحد الأدنى لتقدير الجهة</span><b style="color:${r.yr>r.est?'#990f3d':'#0d7680'}">${(r.yr/r.est).toFixed(2)}×</b><span>التقدير ≥ ${fmt(r.est)}</span></div>
+   <div><span>عرضنا ÷ الحد الأدنى لتقدير الجهة</span><b style="color:${r.yr>r.est?'#990f3d':'#0d7680'}">${r.est? (r.yr/r.est).toFixed(2)+'×' : '—'}</b><span>${r.est? 'التقدير ≥ '+fmt(r.est) : 'لا يوجد تأمين ابتدائي'}</span></div>
    <div><span>أقصى سيولة مطلوبة</span><b>${fmt(r.liq)}</b><span>ج</span></div>`;
   $('tBreak').innerHTML = row('البند','شهري','سنوي') + [['العمالة ('+r.heads+' فرد)',r.lab],['الخامات',v.mat],['الأدوات والمعدات',v.eqm],['الإدارة الميدانية',v.fm],['مصاريف إدارية '+v.admp+'%',r.adm]].map(([a,b])=>row(a,fmt(b),fmt(b*v.m))).join('')
    + row('التكلفة المباشرة',fmt(r.direct),fmt(r.direct*v.m),'t') + row('احتياطي غرامات',fmt(r.cont),fmt(r.cont*v.m)) + row('تمويل وخطاب ضمان',fmt(r.fin),fmt(r.fin*v.m))
@@ -123,6 +126,45 @@ function invoiceTender(){
   window.kamlinInvoices.start({ doc_type: m.status==='فزنا' ? 'invoice' : 'quote', customer_name:m.entity||m.name, customer_address:m.location||'', vat_mode:'add', vat_rate:V.vat,
     items:[{ name:'أعمال نظافة شهرية – '+m.name, unit:'شهر', qty:1, price:Math.round(r.pre*100)/100, min:0, useMin:false }] });
 }
+// ---------------- printing (A4, through #printRoot and the paper styles of admin-invoices.js) ----------------
+const B = x => `<bdi>${E(x)}</bdi>`;
+const today = () => new Date().toLocaleDateString('en-GB', { timeZone:'Africa/Cairo' });
+const INNER = 'دراسة داخلية لكاملين – لا تُسلَّم للجهة (تحتوي على التكلفة والربح)';
+const ptab = (title, cols, rows) => `<h2>${E(title)}</h2><table><thead><tr>${cols.map(c=>`<th>${E(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(([b,a,...q])=>`<tr class="${b?'b':''}"><td>${E(a)}</td>${q.map(x=>`<td>${B(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+async function printPaper(title, sub, body, foot){
+  const root = $('printRoot'); let pg = $('printPage'); if(!pg){ pg = document.createElement('style'); pg.id = 'printPage'; document.head.appendChild(pg); }
+  root.innerHTML = `<div class="pp a4 tp"><div class="hd"><div><h1>${E(title)}</h1><p>${E(sub)}</p></div><img src="kamlin-logo.png" alt=""></div>${body}<div class="ft">${E(foot)}</div></div>`;
+  pg.textContent = '@page{size:A4;margin:13mm}';
+  try { await root.querySelector('img').decode(); } catch(e){}
+  if(document.fonts) await document.fonts.ready;
+  document.body.classList.add('printing');
+  // Phones read the page after print() returns, so it is put back on the next touch and not right away.
+  setTimeout(() => ['pointerdown','keydown'].forEach(t => addEventListener(t, () => document.body.classList.remove('printing'), { once:true, capture:true })), 0);
+  window.print();
+}
+function printTender(){
+  const v = V, m = readMeta(), r = calc(v), x = 1+v.vat/100, mg = [35,20,12], q = (b,n,a) => [b,n,fmt(a),fmt(a*v.m)];
+  const sc = [['أ: سداد كامل المدة',r.cost,v.m],['ب: توقف صيف + تسريح',r.cost,r.act],['ج: توقف صيف + الشركة تتحمل العمالة',r.costC,r.act]].slice(0, v.sum ? 3 : 1);
+  printPaper('دراسة تسعير مناقصة', 'تاريخ الطباعة: '+today(), `<h2 class="nm">${E(m.name)}</h2>
+   <p>${[['الجهة',m.entity],['المكان',m.location],['موعد فتح المظاريف',m.opening_date && m.opening_date.split('-').reverse().join('/')],['الحالة',m.status]].filter(a=>a[1]).map(([a,b])=>`<b>${a}:</b> ${B(b)}`).join(' &nbsp;·&nbsp; ')}</p>
+   <div class="tk">${[['السعر الشهري شامل الضريبة',r.tot],['قيمة العقد',r.yr],['صافي الربح شهرياً',r.profit],['أقصى سيولة مطلوبة',r.liq]].map(([a,b])=>`<div>${a}<b>${fmt(b)}</b></div>`).join('')}</div>`
+   + ptab(`تفصيل السعر (هامش ${v.mg}%)`, ['البند','شهرياً (ج)',v.m+' شهر (ج)'], [q(0,`العمالة (${r.heads} فرد)`,r.lab),q(0,'الخامات',v.mat),q(0,'الأدوات والمعدات',v.eqm),q(0,'الإدارة الميدانية',v.fm),q(0,`مصاريف إدارية ${v.admp}%`,r.adm),q(1,'التكلفة المباشرة',r.direct),q(0,'احتياطي غرامات',r.cont),q(0,'تمويل وخطاب ضمان',r.fin),q(1,'إجمالي التكلفة',r.cost),q(0,'صافي الربح',r.profit),...(v.util?[q(0,'تعويض خصم المياه والكهرباء',r.utl)]:[]),q(1,'السعر قبل الضريبة',r.pre),q(0,`ضريبة ${v.vat}%`,r.vat),q(1,'الإجمالي شامل الضريبة',r.tot)])
+   + ptab('السعر حسب الهامش (شامل الضريبة)', ['البند','35% معتمد','20% تنافسي','12% حد أدنى'], [...sc.flatMap(([n,c,mo])=>[[1,n+' – شهرياً',...mg.map(g=>fmt(r.priceFor(g/100,c)*x))],[0,`قيمة العقد (${mo} شهر)`,...mg.map(g=>fmt(r.priceFor(g/100,c)*x*mo))]]),[0,'صافي الربح شهرياً (سيناريو أ)',...mg.map(g=>fmt(r.cost/(1-g/100)-r.cost))]])
+   + ptab('السيولة المطلوبة', ['البند','المبلغ (ج)'], [[0,'ثمن الكراسة',fmt(v.book)],[0,'التأمين الابتدائي',fmt(v.dep1)],[0,`التأمين النهائي ${v.dep2}%`,fmt(r.dep2)],[0,'المعدات والأدوات',fmt(v.eqt)],[0,`رأس مال عامل (${v.wc} شهر)`,fmt(r.wcap)],[1,'أقصى سيولة مطلوبة',fmt(r.liq)]])
+   + ptab('أرقام الحساب', ['البند','القيمة'], F.flatMap(([g,fs])=>[[1,g,''],...fs.map(([k,l])=>[0,l,Number(v[k]||0).toLocaleString('en-US')])]))
+   + (m.warning ? `<h2>ملاحظات الكراسة</h2><p class="w">${E(m.warning)}</p>` : '') + '<p class="w">الأرقام تقديرات تُراجع قبل التقديم.</p>', INNER);
+}
+function printTenders(){
+  const all = tenders.filter(t=>t.status!=='قالب').map(t=>({ t, v:{...BASE,...(t.id===cur?.id?V:t.values||{}),mg:20} })), ok = all.filter(a=>a.v.nw>0), no = all.filter(a=>!(a.v.nw>0));
+  printPaper('مقارنة المناقصات', `تاريخ الطباعة: ${today()} – الأسعار شهرية بالجنيه وشاملة الضريبة`,
+   ptab(ok.length+' مناقصة', ['المناقصة','الموعد','الحالة','الأفراد','هامش 35%','هامش 20%','هامش 12%','الربح (20%)','السيولة (20%)'], ok.map(({t,v})=>{ const r = calc(v), q = g => fmt(r.priceFor(g/100)*(1+v.vat/100)); return [0,t.name,(t.opening_date||'—').split('-').reverse().join('/'),t.status||'',r.heads,q(35),q(20),q(12),fmt(r.profit),fmt(r.liq)]; })).replace('<table>','<table class="cmp">')
+   + (no.length ? `<h2>غير مسعّرة</h2><p>${no.map(a=>E(a.t.name)).join(' ، ')}</p>` : '') + '<p class="w">الأفراد = كل من حُسبت تكلفتهم، ومنهم البدلاء والمشرفون. الأرقام تقديرات تُراجع قبل التقديم.</p>', INNER);
+}
+function printPrices(){
+  printPaper('قائمة أسعار كاملين', `القاهرة والجيزة – تاريخ الطباعة: ${today()}`,
+   ptab('الأسعار شاملة المعدات والأدوات والمنظفات', ['الخدمة','السعر (ج)','الوحدة','الحالة','الحد الأدنى (ج)'], prices.map(p=>[0,p.service,p.price===''||p.price==null?'—':fmt(p.price),p.unit||'',p.status||'',p.min_order===''||p.min_order==null?'—':fmt(p.min_order)])),
+   'للاستخدام الداخلي – الأسعار «المقترحة» و«يحتاج تأكيد» لم تُعتمد بعد');
+}
 function copyTender(){ newTender(true); }
 async function delTender(){
   if(!confirm('حذف المناقصة «'+cur.name+'» نهائياً؟')) return;
@@ -140,7 +182,7 @@ let prices = [];
 const STAT = ['معتمد','مقترح','يحتاج تأكيد'];
 function renderPrices(){
   const sec = $('priceList'); if(!sec) return;
-  sec.innerHTML = `<div class="panel"><div class="panel-head wrap"><h3>🏷️ قائمة أسعار كاملين – القاهرة والجيزة</h3><div class="filters"><button class="primary" id="plSave">حفظ كل التعديلات</button><button class="secondary" id="plAdd">+ خدمة جديدة</button></div></div>
+  sec.innerHTML = `<div class="panel"><div class="panel-head wrap"><h3>🏷️ قائمة أسعار كاملين – القاهرة والجيزة</h3><div class="filters"><button class="primary" id="plSave">حفظ كل التعديلات</button><button class="secondary" id="plAdd">+ خدمة جديدة</button><button class="secondary" id="plPrint">🖨️ طباعة القائمة</button></div></div>
    <p class="empty" style="text-align:right">كل الأسعار شاملة المعدات والأدوات والمنظفات. «معتمد» = سعر قررته الإدارة · «مقترح» = محتاج موافقتك · «يحتاج تأكيد» = لا توجد بيانات سوق كافية.</p>
    <div class="table-wrap"><table class="pl"><thead><tr><th>الخدمة</th><th>السعر (ج)</th><th>الوحدة</th><th>الحالة</th><th>أسعار السوق 2026</th><th>الحد الأدنى</th><th>ملاحظات</th><th></th></tr></thead>
    <tbody>${prices.map((p,i)=>`<tr data-i="${i}"><td><input data-f="service" value="${E(p.service)}" style="min-width:200px"></td><td><input data-f="price" type="number" step="any" value="${p.price??''}"></td><td><input data-f="unit" value="${E(p.unit)}"></td>
@@ -150,6 +192,7 @@ function renderPrices(){
   sec.querySelector('tbody').oninput = e => { const tr = e.target.closest('tr'), f = e.target.dataset.f; if(!tr||!f) return; const p = prices[tr.dataset.i]; p[f] = e.target.value; p._dirty = true; };
   sec.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const p = prices[b.dataset.del]; if(!confirm('حذف «'+p.service+'»؟')) return; if(p.id){ const {error} = await sb.from('price_list').delete().eq('id',p.id); if(error) return alert(error.message); } prices.splice(b.dataset.del,1); renderPrices(); });
   $('plAdd').onclick = () => { prices.push({ service:'خدمة جديدة', price:null, unit:'', status:'مقترح', sort:prices.length+1, _dirty:true }); renderPrices(); };
+  $('plPrint').onclick = printPrices;
   $('plSave').onclick = async () => {
     const dirty = prices.filter(p=>p._dirty); if(!dirty.length) return alert('لا توجد تعديلات');
     for(const p of dirty){
