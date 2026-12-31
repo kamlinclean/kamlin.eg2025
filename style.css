@@ -199,3 +199,7 @@ footer a:hover{color:#fff}
 .vbody p{margin:0 0 10px;color:var(--muted)}
 .vbody .btn{margin-top:auto;align-self:flex-start}
 @media(max-width:760px){.videos{grid-template-columns:1fr}.vbody .btn{align-self:stretch}}
+
+/* Keep the menu on one line on medium screens */
+@media(min-width:981px){#mainNav a{white-space:nowrap}.brand{flex:none}}
+@media(min-width:981px) and (max-width:1180px){.nav{gap:10px}#mainNav{gap:0}#mainNav a{padding:8px 8px;font-size:14.5px}}
