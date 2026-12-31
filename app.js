@@ -75,3 +75,17 @@ function bookService(service){
 }
 function toggleMenu(){ document.getElementById("mainNav")?.classList.toggle("open"); }
 document.getElementById("year").textContent=new Date().getFullYear();
+
+// Videos: load the YouTube player only when a visitor taps play
+document.querySelectorAll("[data-yt]").forEach(a => a.addEventListener("click", e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || !navigator.onLine) return;
+  e.preventDefault();
+  const f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/" + a.dataset.yt + "?autoplay=1&rel=0&playsinline=1&hl=ar";
+  f.title = a.dataset.title;
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  a.replaceWith(f);
+  f.focus();
+}));
