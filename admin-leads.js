@@ -57,7 +57,7 @@ function render(){
   $('leadSum').innerHTML = [['','الكل',leads.length],['fresh','أرقام جديدة',leads.filter(fresh).length],...S.slice(1).map(s=>[s,s,leads.filter(x=>look(x)===s).length])].map(([v,l,n])=>`<button type="button" data-tab="${v}" aria-pressed="${$('leadStatus').value===v}" ${COL[v]?`style="--sc:${COL[v]};--tc:${tc(v)}"`:''}>${l} <b>${n}</b></button>`).join('');
   const a = shown();
   $('leadRows').innerHTML = a.length ? a.map(x => `<tr data-id="${E(x.id)}" class="${done(x)?'done':fresh(x)?'fresh':''}" style="--sc:${COL[look(x)]||'#fff'};--tc:${tc(look(x))}"><td><b>${E(x.name)}</b>${done(x)?`<small><b>${E(look(x))}</b></small>`:fresh(x)?'<small><b>رقم جديد</b></small>':''}<small>${E(x.addr)}</small><small>${E(x.offer)}</small></td><td>${phoneLink(x.phone)}${kamlinPhone.wa(x.phone)?'<small>فتح واتساب</small>':''}<br><select data-act="status" aria-label="حالة ${E(x.name)}">${S.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td><td class="lmsg">${msgBox(x)}</td><td>${E(x.contact)}<small>${E(x.date)}</small><small>${E(x.notes)}</small></td>
-   <td><button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للعملاء</small>':'<button class="primary" data-act="move">نقل للعملاء</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
+   <td><button data-act="edit">تعديل</button> ${x.status==='تعاقد'?(x.moved?'<small>نُقل للطلبات</small>':'<button class="primary" data-act="move">نقل للطلبات</button> '):''}<button class="danger" data-act="del">حذف</button></td></tr>`).join('')
    : `<tr><td colspan="5" class="empty">${leads.length?'لا توجد نتائج.':'لا يوجد عملاء محتملون بعد.'}</td></tr>`;
   window.kamlinMessages?.refresh();
 }
